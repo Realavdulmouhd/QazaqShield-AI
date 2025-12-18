@@ -1,0 +1,215 @@
+{
+  "_comment": "Services commonly named in fraud aimed at users in Kazakhstan, with the domains they publish. Used only to detect look-alikes. This is reference data, not an endorsement or a partnership. Verify each entry against the organisation's own site before production use and record the check date.",
+  "_last_reviewed": "2026-12-17",
+  "brands": [
+    {
+      "id": "egov",
+      "name": "eGov.kz",
+      "official": [
+        "egov.kz"
+      ],
+      "labels": [
+        "egov"
+      ]
+    },
+    {
+      "id": "kaspi",
+      "name": "Kaspi.kz",
+      "official": [
+        "kaspi.kz"
+      ],
+      "labels": [
+        "kaspi"
+      ]
+    },
+    {
+      "id": "halyk",
+      "name": "Halyk Bank",
+      "official": [
+        "halykbank.kz",
+        "homebank.kz"
+      ],
+      "labels": [
+        "halyk",
+        "halykbank",
+        "homebank"
+      ]
+    },
+    {
+      "id": "jusan",
+      "name": "Jusan Bank",
+      "official": [
+        "jusan.kz"
+      ],
+      "labels": [
+        "jusan"
+      ]
+    },
+    {
+      "id": "bcc",
+      "name": "Bank CenterCredit",
+      "official": [
+        "bcc.kz"
+      ],
+      "labels": [
+        "centercredit"
+      ]
+    },
+    {
+      "id": "kazpost",
+      "name": "Kazpost",
+      "official": [
+        "kazpost.kz",
+        "post.kz"
+      ],
+      "labels": [
+        "kazpost"
+      ]
+    },
+    {
+      "id": "kcell",
+      "name": "Kcell",
+      "official": [
+        "kcell.kz"
+      ],
+      "labels": [
+        "kcell"
+      ]
+    },
+    {
+      "id": "beeline",
+      "name": "Beeline",
+      "official": [
+        "beeline.kz",
+        "beeline.ru",
+        "beeline.uz",
+        "beeline.kg"
+      ],
+      "labels": [
+        "beeline"
+      ]
+    },
+    {
+      "id": "telecom",
+      "name": "Kazakhtelecom",
+      "official": [
+        "telecom.kz"
+      ],
+      "labels": [
+        "kazakhtelecom"
+      ]
+    },
+    {
+      "id": "olx",
+      "name": "OLX",
+      "official": [
+        "olx.kz",
+        "olx.ua",
+        "olx.uz",
+        "olx.pl",
+        "olx.ro",
+        "olx.bg",
+        "olx.pt",
+        "olx.com.br"
+      ],
+      "labels": [
+        "olx"
+      ]
+    },
+    {
+      "id": "kolesa",
+      "name": "Kolesa.kz",
+      "official": [
+        "kolesa.kz"
+      ],
+      "labels": [
+        "kolesa"
+      ]
+    },
+    {
+      "id": "krisha",
+      "name": "Krisha.kz",
+      "official": [
+        "krisha.kz"
+      ],
+      "labels": [
+        "krisha"
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "official": [
+        "google.com",
+        "google.kz",
+        "gmail.com"
+      ],
+      "labels": [
+        "google",
+        "gmail"
+      ]
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "official": [
+        "microsoft.com",
+        "live.com",
+        "office.com",
+        "microsoftonline.com",
+        "outlook.com"
+      ],
+      "labels": [
+        "microsoft",
+        "office365",
+        "outlook"
+      ]
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "official": [
+        "apple.com",
+        "icloud.com"
+      ],
+      "labels": [
+        "apple",
+        "icloud"
+      ]
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "official": [
+        "telegram.org",
+        "t.me",
+        "telegram.me",
+        "telegra.ph"
+      ],
+      "labels": [
+        "telegram"
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "official": [
+        "whatsapp.com",
+        "wa.me"
+      ],
+      "labels": [
+        "whatsapp"
+      ]
+    },
+    {
+      "id": "paypal",
+      "name": "PayPal",
+      "official": [
+        "paypal.com"
+      ],
+      "labels": [
+        "paypal"
+      ]
+    }
+  ]
+}
