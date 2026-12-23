@@ -1,0 +1,1033 @@
+{
+  "model": "message-clf",
+  "system": "hybrid_text_rules_lr_calibrated",
+  "fusion": {
+    "model_weight": 0.6,
+    "medium": 0.4089,
+    "high": 0.5162,
+    "critical": 0.601
+  },
+  "data": {
+    "examples": 1747,
+    "campaigns": 157,
+    "label_counts": {
+      "benign": 829,
+      "credential_harvesting": 249,
+      "fake_job": 101,
+      "fake_scholarship": 72,
+      "financial_fraud": 202,
+      "impersonation": 203,
+      "malicious_attachment": 91
+    },
+    "language_counts": {
+      "en": 420,
+      "kk": 582,
+      "mixed": 175,
+      "ru": 570
+    },
+    "kind": "synthetic-templated"
+  },
+  "evaluation": {
+    "protocol": "5-fold StratifiedGroupKFold by campaign (template); every test fold holds only templates unseen in training. Fusion parameters are chosen on 3-fold GroupKFold inside each training fold.",
+    "warning": "Synthetic data. These numbers do not estimate real-world performance.",
+    "results": {
+      "majority_class": {
+        "macro_f1": {
+          "mean": 0.092,
+          "std": 0.0016
+        },
+        "binary_precision": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "binary_recall": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "binary_f1": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "false_positive_rate": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "per_language_binary_f1": {
+          "en": 0.0,
+          "kk": 0.0,
+          "mixed": 0.0,
+          "ru": 0.0
+        }
+      },
+      "rules_only": {
+        "macro_f1": {
+          "mean": 0.8147,
+          "std": 0.0338
+        },
+        "binary_precision": {
+          "mean": 0.9633,
+          "std": 0.0487
+        },
+        "binary_recall": {
+          "mean": 0.921,
+          "std": 0.0514
+        },
+        "binary_f1": {
+          "mean": 0.9413,
+          "std": 0.0459
+        },
+        "false_positive_rate": {
+          "mean": 0.0391,
+          "std": 0.0508
+        },
+        "per_language_binary_f1": {
+          "en": 0.9767,
+          "kk": 0.9188,
+          "mixed": 0.8,
+          "ru": 0.9374
+        }
+      },
+      "word_tfidf_lr": {
+        "macro_f1": {
+          "mean": 0.3827,
+          "std": 0.0923
+        },
+        "binary_precision": {
+          "mean": 0.7932,
+          "std": 0.0998
+        },
+        "binary_recall": {
+          "mean": 0.6099,
+          "std": 0.1205
+        },
+        "binary_f1": {
+          "mean": 0.6856,
+          "std": 0.0996
+        },
+        "false_positive_rate": {
+          "mean": 0.1762,
+          "std": 0.0857
+        },
+        "pr_auc": {
+          "mean": 0.8384,
+          "std": 0.0633
+        },
+        "brier_binary": {
+          "mean": 0.194,
+          "std": 0.0221
+        },
+        "ece_top_label": {
+          "mean": 0.1811,
+          "std": 0.0543
+        },
+        "per_language_binary_f1": {
+          "en": 0.4748,
+          "kk": 0.6524,
+          "mixed": 0.76,
+          "ru": 0.7463
+        }
+      },
+      "char_word_tfidf_lr_calibrated": {
+        "macro_f1": {
+          "mean": 0.4163,
+          "std": 0.0936
+        },
+        "binary_precision": {
+          "mean": 0.8395,
+          "std": 0.0808
+        },
+        "binary_recall": {
+          "mean": 0.6438,
+          "std": 0.1322
+        },
+        "binary_f1": {
+          "mean": 0.7219,
+          "std": 0.1017
+        },
+        "false_positive_rate": {
+          "mean": 0.1389,
+          "std": 0.0834
+        },
+        "pr_auc": {
+          "mean": 0.8758,
+          "std": 0.0522
+        },
+        "brier_binary": {
+          "mean": 0.1547,
+          "std": 0.0369
+        },
+        "ece_top_label": {
+          "mean": 0.1609,
+          "std": 0.0261
+        },
+        "per_language_binary_f1": {
+          "en": 0.3267,
+          "kk": 0.8341,
+          "mixed": 0.76,
+          "ru": 0.8009
+        }
+      },
+      "hybrid_text_rules_lr_calibrated": {
+        "macro_f1": {
+          "mean": 0.7296,
+          "std": 0.0496
+        },
+        "binary_precision": {
+          "mean": 0.9918,
+          "std": 0.0163
+        },
+        "binary_recall": {
+          "mean": 0.8472,
+          "std": 0.0681
+        },
+        "binary_f1": {
+          "mean": 0.9127,
+          "std": 0.0437
+        },
+        "false_positive_rate": {
+          "mean": 0.0074,
+          "std": 0.0148
+        },
+        "pr_auc": {
+          "mean": 0.9837,
+          "std": 0.0167
+        },
+        "brier_binary": {
+          "mean": 0.0562,
+          "std": 0.0272
+        },
+        "ece_top_label": {
+          "mean": 0.1211,
+          "std": 0.0154
+        },
+        "per_language_binary_f1": {
+          "en": 0.7754,
+          "kk": 0.962,
+          "mixed": 0.8,
+          "ru": 0.9467
+        },
+        "confusion_matrix": {
+          "labels": [
+            "benign",
+            "credential_harvesting",
+            "financial_fraud",
+            "impersonation",
+            "fake_job",
+            "fake_scholarship",
+            "malicious_attachment"
+          ],
+          "matrix": [
+            [
+              823,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              24,
+              225,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              33,
+              24,
+              121,
+              0,
+              0,
+              24,
+              0
+            ],
+            [
+              26,
+              0,
+              0,
+              177,
+              0,
+              0,
+              0
+            ],
+            [
+              19,
+              0,
+              12,
+              0,
+              70,
+              0,
+              0
+            ],
+            [
+              32,
+              0,
+              40,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              0,
+              0,
+              0,
+              0,
+              84
+            ]
+          ]
+        },
+        "reliability_binary": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "n": 386,
+            "mean_predicted": 0.0553,
+            "observed_malicious": 0.0
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "n": 214,
+            "mean_predicted": 0.1419,
+            "observed_malicious": 0.0981
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "n": 139,
+            "mean_predicted": 0.2495,
+            "observed_malicious": 0.0216
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 62,
+            "mean_predicted": 0.349,
+            "observed_malicious": 0.3387
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 52,
+            "mean_predicted": 0.4635,
+            "observed_malicious": 0.8462
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 88,
+            "mean_predicted": 0.547,
+            "observed_malicious": 0.3409
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 41,
+            "mean_predicted": 0.6611,
+            "observed_malicious": 0.9512
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "n": 69,
+            "mean_predicted": 0.7475,
+            "observed_malicious": 0.9565
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "n": 99,
+            "mean_predicted": 0.8437,
+            "observed_malicious": 0.9798
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "n": 597,
+            "mean_predicted": 0.9821,
+            "observed_malicious": 1.0
+          }
+        ],
+        "ece_binary": 0.0867,
+        "per_class_pooled": {
+          "benign": {
+            "precision": 0.8537,
+            "recall": 0.9928,
+            "f1": 0.918,
+            "support": 829
+          },
+          "credential_harvesting": {
+            "precision": 0.9036,
+            "recall": 0.9036,
+            "f1": 0.9036,
+            "support": 249
+          },
+          "financial_fraud": {
+            "precision": 0.676,
+            "recall": 0.599,
+            "f1": 0.6352,
+            "support": 202
+          },
+          "impersonation": {
+            "precision": 1.0,
+            "recall": 0.8719,
+            "f1": 0.9316,
+            "support": 203
+          },
+          "fake_job": {
+            "precision": 1.0,
+            "recall": 0.6931,
+            "f1": 0.8187,
+            "support": 101
+          },
+          "fake_scholarship": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 72
+          },
+          "malicious_attachment": {
+            "precision": 1.0,
+            "recall": 0.9231,
+            "f1": 0.96,
+            "support": 91
+          }
+        }
+      }
+    },
+    "fused_risk": {
+      "fusion_per_fold": [
+        {
+          "model_weight": 0.1,
+          "medium": 0.3092,
+          "high": 0.3467,
+          "critical": 0.56
+        },
+        {
+          "model_weight": 0.4,
+          "medium": 0.3554,
+          "high": 0.4147,
+          "critical": 0.5154
+        },
+        {
+          "model_weight": 0.4,
+          "medium": 0.3798,
+          "high": 0.4686,
+          "critical": 0.6078
+        },
+        {
+          "model_weight": 0.8,
+          "medium": 0.485,
+          "high": 0.6189,
+          "critical": 0.6862
+        },
+        {
+          "model_weight": 0.6,
+          "medium": 0.3694,
+          "high": 0.4917,
+          "critical": 0.5457
+        }
+      ],
+      "medium_or_above": {
+        "overall": {
+          "recall": 0.963,
+          "false_alarm_rate": 0.0977,
+          "malicious": 918,
+          "benign": 829
+        },
+        "per_language": {
+          "kk": {
+            "recall": 0.9375,
+            "false_alarm_rate": 0.0971,
+            "malicious": 304,
+            "benign": 278
+          },
+          "ru": {
+            "recall": 0.9617,
+            "false_alarm_rate": 0.1206,
+            "malicious": 313,
+            "benign": 257
+          },
+          "en": {
+            "recall": 0.9862,
+            "false_alarm_rate": 0.0792,
+            "malicious": 218,
+            "benign": 202
+          },
+          "mixed": {
+            "recall": 1.0,
+            "false_alarm_rate": 0.0761,
+            "malicious": 83,
+            "benign": 92
+          }
+        },
+        "fold_spread": {
+          "false_alarm_rate": {
+            "mean": 0.0969,
+            "std": 0.1103
+          },
+          "recall": {
+            "mean": 0.9628,
+            "std": 0.0326
+          }
+        },
+        "per_fold": [
+          {
+            "recall": 0.9106,
+            "false_alarm_rate": 0.3136,
+            "malicious": 179,
+            "benign": 169,
+            "per_language": {
+              "kk": {
+                "recall": 0.7083,
+                "false_alarm_rate": 0.3214,
+                "malicious": 48,
+                "benign": 56
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.7027,
+                "malicious": 59,
+                "benign": 37
+              },
+              "en": {
+                "recall": 0.9722,
+                "false_alarm_rate": 0.0476,
+                "malicious": 72,
+                "benign": 42
+              },
+              "mixed": {
+                "recall": null,
+                "false_alarm_rate": 0.2059,
+                "malicious": 0,
+                "benign": 34
+              }
+            }
+          },
+          {
+            "recall": 0.9405,
+            "false_alarm_rate": 0.0679,
+            "malicious": 185,
+            "benign": 162,
+            "per_language": {
+              "kk": {
+                "recall": 0.9667,
+                "false_alarm_rate": 0.0278,
+                "malicious": 60,
+                "benign": 36
+              },
+              "ru": {
+                "recall": 0.8676,
+                "false_alarm_rate": 0.0267,
+                "malicious": 68,
+                "benign": 75
+              },
+              "en": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.2581,
+                "malicious": 45,
+                "benign": 31
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 12,
+                "benign": 20
+              }
+            }
+          },
+          {
+            "recall": 0.9784,
+            "false_alarm_rate": 0.0432,
+            "malicious": 185,
+            "benign": 162,
+            "per_language": {
+              "kk": {
+                "recall": 0.9663,
+                "false_alarm_rate": 0.0,
+                "malicious": 89,
+                "benign": 74
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0455,
+                "malicious": 24,
+                "benign": 44
+              },
+              "en": {
+                "recall": 0.9722,
+                "false_alarm_rate": 0.1515,
+                "malicious": 36,
+                "benign": 33
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 36,
+                "benign": 11
+              }
+            }
+          },
+          {
+            "recall": 1.0,
+            "false_alarm_rate": 0.006,
+            "malicious": 173,
+            "benign": 168,
+            "per_language": {
+              "kk": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 48,
+                "benign": 24
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0123,
+                "malicious": 72,
+                "benign": 81
+              },
+              "en": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 29,
+                "benign": 45
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 24,
+                "benign": 18
+              }
+            }
+          },
+          {
+            "recall": 0.9847,
+            "false_alarm_rate": 0.0536,
+            "malicious": 196,
+            "benign": 168,
+            "per_language": {
+              "kk": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0909,
+                "malicious": 59,
+                "benign": 88
+              },
+              "ru": {
+                "recall": 0.9667,
+                "false_alarm_rate": 0.0,
+                "malicious": 90,
+                "benign": 20
+              },
+              "en": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0196,
+                "malicious": 36,
+                "benign": 51
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 11,
+                "benign": 9
+              }
+            }
+          }
+        ],
+        "per_class_recall": {
+          "credential_harvesting": 0.992,
+          "financial_fraud": 0.9752,
+          "impersonation": 1.0,
+          "fake_job": 0.8812,
+          "fake_scholarship": 0.7917,
+          "malicious_attachment": 1.0
+        },
+        "benign_template_flag_rate": {
+          "bn-en-01": 0.0,
+          "bn-en-02": 0.0,
+          "bn-en-03": 0.0,
+          "bn-en-04": 0.1667,
+          "bn-en-05": 0.0,
+          "bn-en-06": 0.5556,
+          "bn-en-07": 0.0,
+          "bn-en-08": 0.0,
+          "bn-en-09": 0.0,
+          "bn-en-10": 0.0,
+          "bn-en-11": 0.0,
+          "bn-en-12": 0.0,
+          "bn-en-13": 0.0,
+          "bn-en-14": 0.0,
+          "bn-en-15": 0.0833,
+          "bn-en-16": 0.7,
+          "bn-en-17": 0.0,
+          "bn-en-18": 0.0833,
+          "bn-en-19": 0.0,
+          "bn-kk-01": 0.0,
+          "bn-kk-02": 0.0,
+          "bn-kk-03": 0.0,
+          "bn-kk-04": 0.0833,
+          "bn-kk-05": 0.0,
+          "bn-kk-06": 0.0,
+          "bn-kk-07": 0.0,
+          "bn-kk-08": 0.6667,
+          "bn-kk-09": 0.5556,
+          "bn-kk-10": 0.0,
+          "bn-kk-11": 0.0,
+          "bn-kk-12": 0.0,
+          "bn-kk-13": 0.0,
+          "bn-kk-14": 0.0,
+          "bn-kk-15": 0.0,
+          "bn-kk-16": 0.0,
+          "bn-kk-17": 0.0,
+          "bn-kk-18": 0.0,
+          "bn-kk-19": 0.4167,
+          "bn-kk-20": 0.7273,
+          "bn-kk-21": 0.0,
+          "bn-kk-22": 0.0,
+          "bn-kk-23": 0.0,
+          "bn-kk-24": 0.0,
+          "bn-kk-25": 0.0,
+          "bn-mx-01": 0.0,
+          "bn-mx-02": 0.7,
+          "bn-mx-03": 0.0,
+          "bn-mx-04": 0.0,
+          "bn-mx-05": 0.0,
+          "bn-mx-06": 0.0,
+          "bn-mx-07": 0.0,
+          "bn-mx-08": 0.0,
+          "bn-mx-09": 0.0,
+          "bn-ru-01": 1.0,
+          "bn-ru-02": 0.0833,
+          "bn-ru-03": 0.0,
+          "bn-ru-04": 0.0,
+          "bn-ru-05": 0.0833,
+          "bn-ru-06": 0.0,
+          "bn-ru-07": 0.0833,
+          "bn-ru-08": 1.0,
+          "bn-ru-09": 0.0,
+          "bn-ru-10": 0.0,
+          "bn-ru-11": 0.0,
+          "bn-ru-12": 0.0,
+          "bn-ru-13": 0.0,
+          "bn-ru-14": 0.0,
+          "bn-ru-15": 0.0,
+          "bn-ru-16": 0.0,
+          "bn-ru-17": 0.0,
+          "bn-ru-18": 0.0,
+          "bn-ru-19": 0.0,
+          "bn-ru-20": 0.1667,
+          "bn-ru-21": 0.0,
+          "bn-ru-22": 0.625,
+          "bn-ru-23": 0.0,
+          "bn-ru-24": 0.0,
+          "bn-ru-25": 0.0
+        }
+      },
+      "high_or_above": {
+        "overall": {
+          "recall": 0.9379,
+          "false_alarm_rate": 0.0386,
+          "malicious": 918,
+          "benign": 829
+        },
+        "per_language": {
+          "kk": {
+            "recall": 0.9046,
+            "false_alarm_rate": 0.0468,
+            "malicious": 304,
+            "benign": 278
+          },
+          "ru": {
+            "recall": 0.9329,
+            "false_alarm_rate": 0.07,
+            "malicious": 313,
+            "benign": 257
+          },
+          "en": {
+            "recall": 0.9679,
+            "false_alarm_rate": 0.005,
+            "malicious": 218,
+            "benign": 202
+          },
+          "mixed": {
+            "recall": 1.0,
+            "false_alarm_rate": 0.0,
+            "malicious": 83,
+            "benign": 92
+          }
+        },
+        "fold_spread": {
+          "false_alarm_rate": {
+            "mean": 0.038,
+            "std": 0.0503
+          },
+          "recall": {
+            "mean": 0.9383,
+            "std": 0.0256
+          }
+        },
+        "per_fold": [
+          {
+            "recall": 0.905,
+            "false_alarm_rate": 0.1302,
+            "malicious": 179,
+            "benign": 169,
+            "per_language": {
+              "kk": {
+                "recall": 0.7083,
+                "false_alarm_rate": 0.0893,
+                "malicious": 48,
+                "benign": 56
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.4595,
+                "malicious": 59,
+                "benign": 37
+              },
+              "en": {
+                "recall": 0.9583,
+                "false_alarm_rate": 0.0,
+                "malicious": 72,
+                "benign": 42
+              },
+              "mixed": {
+                "recall": null,
+                "false_alarm_rate": 0.0,
+                "malicious": 0,
+                "benign": 34
+              }
+            }
+          },
+          {
+            "recall": 0.9405,
+            "false_alarm_rate": 0.0062,
+            "malicious": 185,
+            "benign": 162,
+            "per_language": {
+              "kk": {
+                "recall": 0.9667,
+                "false_alarm_rate": 0.0,
+                "malicious": 60,
+                "benign": 36
+              },
+              "ru": {
+                "recall": 0.8676,
+                "false_alarm_rate": 0.0133,
+                "malicious": 68,
+                "benign": 75
+              },
+              "en": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 45,
+                "benign": 31
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 12,
+                "benign": 20
+              }
+            }
+          },
+          {
+            "recall": 0.9243,
+            "false_alarm_rate": 0.0,
+            "malicious": 185,
+            "benign": 162,
+            "per_language": {
+              "kk": {
+                "recall": 0.8539,
+                "false_alarm_rate": 0.0,
+                "malicious": 89,
+                "benign": 74
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 24,
+                "benign": 44
+              },
+              "en": {
+                "recall": 0.9722,
+                "false_alarm_rate": 0.0,
+                "malicious": 36,
+                "benign": 33
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 36,
+                "benign": 11
+              }
+            }
+          },
+          {
+            "recall": 0.9827,
+            "false_alarm_rate": 0.0,
+            "malicious": 173,
+            "benign": 168,
+            "per_language": {
+              "kk": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 48,
+                "benign": 24
+              },
+              "ru": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 72,
+                "benign": 81
+              },
+              "en": {
+                "recall": 0.8966,
+                "false_alarm_rate": 0.0,
+                "malicious": 29,
+                "benign": 45
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 24,
+                "benign": 18
+              }
+            }
+          },
+          {
+            "recall": 0.9388,
+            "false_alarm_rate": 0.0536,
+            "malicious": 196,
+            "benign": 168,
+            "per_language": {
+              "kk": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0909,
+                "malicious": 59,
+                "benign": 88
+              },
+              "ru": {
+                "recall": 0.8667,
+                "false_alarm_rate": 0.0,
+                "malicious": 90,
+                "benign": 20
+              },
+              "en": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0196,
+                "malicious": 36,
+                "benign": 51
+              },
+              "mixed": {
+                "recall": 1.0,
+                "false_alarm_rate": 0.0,
+                "malicious": 11,
+                "benign": 9
+              }
+            }
+          }
+        ],
+        "per_class_recall": {
+          "credential_harvesting": 0.992,
+          "financial_fraud": 0.9604,
+          "impersonation": 0.9852,
+          "fake_job": 0.8119,
+          "fake_scholarship": 0.6944,
+          "malicious_attachment": 0.967
+        },
+        "benign_template_flag_rate": {
+          "bn-en-01": 0.0,
+          "bn-en-02": 0.0,
+          "bn-en-03": 0.0,
+          "bn-en-04": 0.0,
+          "bn-en-05": 0.0,
+          "bn-en-06": 0.0,
+          "bn-en-07": 0.0,
+          "bn-en-08": 0.0,
+          "bn-en-09": 0.0,
+          "bn-en-10": 0.0,
+          "bn-en-11": 0.0,
+          "bn-en-12": 0.0,
+          "bn-en-13": 0.0,
+          "bn-en-14": 0.0,
+          "bn-en-15": 0.0,
+          "bn-en-16": 0.0,
+          "bn-en-17": 0.0,
+          "bn-en-18": 0.0833,
+          "bn-en-19": 0.0,
+          "bn-kk-01": 0.0,
+          "bn-kk-02": 0.0,
+          "bn-kk-03": 0.0,
+          "bn-kk-04": 0.0,
+          "bn-kk-05": 0.0,
+          "bn-kk-06": 0.0,
+          "bn-kk-07": 0.0,
+          "bn-kk-08": 0.6667,
+          "bn-kk-09": 0.0,
+          "bn-kk-10": 0.0,
+          "bn-kk-11": 0.0,
+          "bn-kk-12": 0.0,
+          "bn-kk-13": 0.0,
+          "bn-kk-14": 0.0,
+          "bn-kk-15": 0.0,
+          "bn-kk-16": 0.0,
+          "bn-kk-17": 0.0,
+          "bn-kk-18": 0.0,
+          "bn-kk-19": 0.4167,
+          "bn-kk-20": 0.0,
+          "bn-kk-21": 0.0,
+          "bn-kk-22": 0.0,
+          "bn-kk-23": 0.0,
+          "bn-kk-24": 0.0,
+          "bn-kk-25": 0.0,
+          "bn-mx-01": 0.0,
+          "bn-mx-02": 0.0,
+          "bn-mx-03": 0.0,
+          "bn-mx-04": 0.0,
+          "bn-mx-05": 0.0,
+          "bn-mx-06": 0.0,
+          "bn-mx-07": 0.0,
+          "bn-mx-08": 0.0,
+          "bn-mx-09": 0.0,
+          "bn-ru-01": 1.0,
+          "bn-ru-02": 0.0833,
+          "bn-ru-03": 0.0,
+          "bn-ru-04": 0.0,
+          "bn-ru-05": 0.0,
+          "bn-ru-06": 0.0,
+          "bn-ru-07": 0.0,
+          "bn-ru-08": 0.5556,
+          "bn-ru-09": 0.0,
+          "bn-ru-10": 0.0,
+          "bn-ru-11": 0.0,
+          "bn-ru-12": 0.0,
+          "bn-ru-13": 0.0,
+          "bn-ru-14": 0.0,
+          "bn-ru-15": 0.0,
+          "bn-ru-16": 0.0,
+          "bn-ru-17": 0.0,
+          "bn-ru-18": 0.0,
+          "bn-ru-19": 0.0,
+          "bn-ru-20": 0.0,
+          "bn-ru-21": 0.0,
+          "bn-ru-22": 0.0,
+          "bn-ru-23": 0.0,
+          "bn-ru-24": 0.0,
+          "bn-ru-25": 0.0
+        }
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5",
+    "seed": 20261217
+  }
+}
