@@ -32,7 +32,7 @@ def test_empty_and_digits_unknown() -> None:
 
 
 def test_urls_do_not_vote() -> None:
-    r = identify("Перейдите https://example.com/verify-your-account-now")
+    r = identify("Перейдите https://kaspi-bonus.top/verify-your-account-now")
     assert r.language == "ru"
 
 

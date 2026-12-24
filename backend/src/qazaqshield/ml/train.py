@@ -46,9 +46,17 @@ from sklearn.metrics import (
 from sklearn.model_selection import GroupKFold, StratifiedGroupKFold
 from sklearn.pipeline import FeatureUnion, Pipeline
 
+from qazaqshield.engine import rules as rules_module
 from qazaqshield.engine.pipeline import FusionParams, assess_message
 from qazaqshield.engine.rules import match_rules
 from qazaqshield.ml.features import RuleFeatures, model_rule_text, model_text
+from qazaqshield.ml.sealed import (
+    FIRST_RUN,
+    SEALED_TEMPLATES,
+    SPENT_SETS,
+    check_frozen,
+    generate_sealed,
+)
 from qazaqshield.ml.synthetic import LABELS, Example, generate, write_jsonl
 
 SEED = 20261217
@@ -487,6 +495,106 @@ def evaluate_fused(
     return out
 
 
+def _confusion(flagged: np.ndarray, is_mal: np.ndarray) -> dict[str, Any]:
+    tp = int((flagged & is_mal).sum())
+    fn = int((~flagged & is_mal).sum())
+    fp = int((flagged & ~is_mal).sum())
+    tn = int((~flagged & ~is_mal).sum())
+    return {
+        "malicious": tp + fn,
+        "benign": fp + tn,
+        "caught": tp,
+        "missed": fn,
+        "false_alarms": fp,
+        "correctly_passed": tn,
+        "recall": round(tp / (tp + fn), 4) if tp + fn else None,
+        "false_alarm_rate": round(fp / (fp + tn), 4) if fp + tn else None,
+    }
+
+
+def sealed_counts(
+    flagged: dict[str, np.ndarray], is_mal: np.ndarray, langs: np.ndarray
+) -> dict[str, dict[str, Any]]:
+    """Counts behind every rate, per system and language, so a reader can see how few
+    examples each rate rests on."""
+    return {
+        name: {
+            "all": _confusion(f, is_mal),
+            **{x: _confusion(f[langs == x], is_mal[langs == x]) for x in LANGS},
+        }
+        for name, f in flagged.items()
+    }
+
+
+def evaluate_sealed(
+    hybrid: Any,
+    text_only: Any,
+    fusion: FusionParams,
+    sealed: Sequence[Example],
+    rules_hash: str,
+) -> dict[str, Any]:
+    """Score the shipped system on templates written after the rules were frozen.
+    The models and the fusion parameters were fitted on the main corpus alone."""
+    texts = [e.text for e in sealed]
+    y = [e.label for e in sealed]
+    langs = [e.language for e in sealed]
+    rules_pred = rules_baseline_predict(texts)
+    systems: dict[str, Any] = {"rules_only": score_fold(y, rules_pred, langs, None, None)}
+    predicted = {"rules_only": rules_pred}
+    for name, m in (("char_word_tfidf_lr_calibrated", text_only), (PRIMARY, hybrid)):
+        proba = m.predict_proba(texts)
+        predicted[name] = list(m.predict(texts))
+        systems[name] = score_fold(y, predicted[name], langs, proba, list(m.classes_))
+    for res in systems.values():
+        for k, v in list(res.items()):
+            if isinstance(v, float):
+                res[k] = round(v, 4)
+        res["per_language_binary_f1"] = {
+            k: round(v, 4) for k, v in res["per_language_binary_f1"].items()
+        }
+    is_mal = _binary(y)
+    r = fused_scores(p_non_benign(hybrid, texts), rule_and_url_signals(sealed), fusion.model_weight)
+    lg = np.array(langs)
+    labels = np.array(y)
+    ids = np.array([e.campaign for e in sealed])
+    fused: dict[str, Any] = {}
+    for name, attr in (("medium_or_above", "medium"), ("high_or_above", "high")):
+        t = getattr(fusion, attr)
+        fused[name] = {
+            "overall": _rates(r, is_mal, t),
+            "per_language": {x: _rates(r[lg == x], is_mal[lg == x], t) for x in LANGS},
+            "per_class_recall": {
+                lb: round(float((r[labels == lb] >= t).mean()), 4)
+                for lb in LABELS
+                if lb != "benign"
+            },
+            # Per template, so a reader can see which wording the system misses or flags.
+            "template_flag_rate": {
+                c: round(float((r[ids == c] >= t).mean()), 4) for c in sorted(set(ids.tolist()))
+            },
+        }
+    flagged = {
+        "rules_only": np.array([p != "benign" for p in predicted["rules_only"]]),
+        "model_only": np.array([p != "benign" for p in predicted["char_word_tfidf_lr_calibrated"]]),
+        # The shipped classifier's own verdict, before fusion. A message with no rule,
+        # link or hidden-text signal scores at most the fusion weight, so fusion can
+        # lower a scam the classifier caught; this row shows how often.
+        "hybrid_classifier": np.array([p != "benign" for p in predicted[PRIMARY]]),
+        "fused_medium_or_above": r >= fusion.medium,
+    }
+    return {
+        "templates": len(set(ids.tolist())),
+        "examples": len(sealed),
+        "label_counts": dict(sorted(Counter(y).items())),
+        "language_counts": dict(sorted(Counter(langs).items())),
+        "rules_sha256": rules_hash,
+        "results": systems,
+        "fused_risk": fused,
+        "counts": sealed_counts(flagged, is_mal.astype(bool), lg),
+        **({"first_run": FIRST_RUN} if FIRST_RUN else {}),
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
@@ -494,6 +602,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--evaluation", type=Path, required=True)
     ap.add_argument("--per-template", type=int, default=12)
     args = ap.parse_args(argv)
+    # Checked before the slow part, and from the file that was imported, so the
+    # published hash is that of the rules that actually scored the set.
+    rules_hash = check_frozen(Path(rules_module.__file__).read_bytes())
 
     examples = generate(per_template=args.per_template, seed=SEED)
     args.data.parent.mkdir(parents=True, exist_ok=True)
@@ -510,6 +621,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     is_mal = np.array([lbl != "benign" for lbl in y], dtype=int)
     fusion = select_fusion(inner_p_mal(examples, range(len(examples))), signals, is_mal)
     final = calibrated([e.campaign for e in examples], X, y).fit(X, y)
+    text_only = calibrated([e.campaign for e in examples], X, y, with_rules=False).fit(X, y)
+    sealed = (
+        evaluate_sealed(final, text_only, fusion, generate_sealed(args.per_template), rules_hash)
+        if SEALED_TEMPLATES
+        else None
+    )
     version = time.strftime("%Y%m%d") + "-" + data_sha[:8]
     args.out.mkdir(parents=True, exist_ok=True)
     model_path = args.out / f"{MODEL_NAME}-{version}.joblib"
@@ -523,7 +640,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         "language_counts": dict(sorted(Counter(e.language for e in examples).items())),
         "kind": "synthetic-templated",
     }
-    evaluation = {
+    evaluation: dict[str, object] = {
         "protocol": f"{N_SPLITS}-fold StratifiedGroupKFold by campaign (template); every "
         "test fold holds only templates unseen in training. Fusion parameters are chosen "
         f"on {INNER_SPLITS}-fold GroupKFold inside each training fold.",
@@ -531,6 +648,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         "results": cv,
         "fused_risk": fused,
     }
+    if sealed is not None:
+        evaluation["sealed"] = sealed
+    evaluation["sealed_history"] = SPENT_SETS
     manifest = {
         "name": MODEL_NAME,
         "version": version,
@@ -562,10 +682,17 @@ def main(argv: Sequence[str] | None = None) -> None:
         "system": PRIMARY,
         "fusion": asdict(fusion),
         "data": data_summary,
-        "evaluation": evaluation,
+        "evaluation": {k: v for k, v in evaluation.items() if k != "sealed"},
         "environment": manifest["environment"],
     }
     args.evaluation.write_text(json.dumps(public, indent=2, ensure_ascii=False) + "\n", "utf-8")
+    # The sealed results get a file of their own, so adding a new sealed set adds a
+    # file instead of editing the one a rule change rewrites. No live set, no file.
+    sealed_path = args.evaluation.with_name("sealed-evaluation.json")
+    if sealed is None:
+        sealed_path.unlink(missing_ok=True)
+    else:
+        sealed_path.write_text(json.dumps(sealed, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
     for name, res in cv.items():
         print(
@@ -578,6 +705,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         o = fused[name]["overall"]
         langs = {k: v["false_alarm_rate"] for k, v in fused[name]["per_language"].items()}
         print(f"fused {name}: recall={o['recall']} false_alarms={o['false_alarm_rate']} {langs}")
+    for name, res in (sealed["results"] if sealed else {}).items():
+        print(
+            f"sealed {name:34s} macroF1={res['macro_f1']:.3f} FPR={res['false_positive_rate']:.3f}"
+        )
+    for name, block in (sealed["fused_risk"] if sealed else {}).items():
+        print(f"sealed fused {name}: {block['overall']}")
     print("fusion", asdict(fusion))
     print("wrote", model_path)
 

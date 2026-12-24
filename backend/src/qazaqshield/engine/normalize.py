@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 # Invisible characters used to break up keywords or reorder display.
 ZERO_WIDTH = frozenset("\u200b\u200c\u200d\u2060\ufeff\u180e\u00ad")
@@ -85,6 +86,8 @@ _SPACED_RUN_RE = re.compile(r"(?<![^\W\d_])[^\W\d_](?: [^\W\d_]){2,}(?![^\W\d_])
 _WORD_RE = re.compile(r"\w+", re.UNICODE)
 
 
+# Called once per character of every message; real text repeats a few hundred characters.
+@lru_cache(maxsize=4096)
 def script_of(ch: str) -> str | None:
     """Return 'latin', 'cyrillic', 'digit' or None for other characters."""
     if ch.isdigit():
