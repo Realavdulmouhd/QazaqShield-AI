@@ -26,6 +26,9 @@ export const PAIRS: [fg: string, bg: string, min: number][] = [
   ["canvas", "ink", 4.5],
   ["ink-3", "surface", 3],
   ["ink-3", "canvas", 3],
+  ["edge", "surface", 3],
+  ["edge", "canvas", 3],
+  ["edge", "raised", 3],
 ];
 
 /** Reads the token blocks for one theme out of app.css. */

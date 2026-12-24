@@ -1,68 +1,82 @@
 # Brand
 
+The product is called QazaqShield. The repository and package names keep their old form; every title, header, manifest and link preview uses the short name.
+
 ## The mark
 
-A shield with a Q inside it. The shield outline is the Q's bowl, and the Q's tail cuts through the lower right edge and out of the shield: a message checked, and the one thing in it that does not belong pulled out where it can be seen.
+A shield with a faceted Q inside it. The silver rim is the shield; the Q sits in a navy field, and its tail runs out over the rim at the lower right. The mark was drawn for this project. It uses no flag, no state emblem, no bank symbol and no national ornament, because QazaqShield is independent of all of them.
 
-It is drawn on a 32-unit grid with one 3-unit stroke, mitred corners and flat stroke ends: a straight top and sides, and two curves that meet at the point. The shield is `M7 5.5H25V15C25 21 21 25.5 16 27.5C11 25.5 7 21 7 15Z`; the tail is `M17.5 18.5L26.5 27.5`. The mark uses no flag, no state emblem, no bank symbol and no national ornament, because QazaqShield is independent of all of them.
+Gradients appear only inside the mark. Nothing else in the interface uses one.
 
-![Construction on the 32-unit grid](brand/construction.svg)
+## Lockup
 
-## Wordmark and lockups
-
-The wordmark is "QazaqShield" in IBM Plex Sans SemiBold followed by "AI" in Plex Sans Regular, converted to outlines so it renders the same without the font. In the horizontal lockup the wordmark's cap height is 15 units against the mark's 32, and the gap between mark and word is 9 units. The stacked lockup puts the wordmark under a 48-unit mark, for square spaces.
+The lockup sets the mark beside the name "QazaqShield" in Inter Bold (SIL Open Font License 1.1), turned into outlines, so it renders the same without the font. The interface itself uses IBM Plex Sans and IBM Plex Mono; Inter appears only inside the logo files.
 
 ## Clear space and minimum size
 
-Keep 8 units (a quarter of the mark's height) clear on every side. Do not show the mark below 16 px. The size sheet shows it at 16, 24, 32 and 48 px.
+Keep clear space equal to the height of the shield's rim on every side: 4.7 units on the mark's 48-unit grid, about a tenth of the mark's height.
 
 ![Clear space](brand/clear-space.svg)
+
+| Version | Smallest size |
+| --- | --- |
+| Lockup | 140 px wide |
+| Full-colour mark | 32 px |
+| One-colour mark | Below 32 px, down to 16 px |
 
 ![Minimum sizes](brand/minimum-size.svg)
 
 ## Colour
 
-| Use | Light background | Dark background |
+| Name | Value | Use |
 | --- | --- | --- |
-| Mark | brand `#0b5566` | brand `#5fb3c6` |
-| Wordmark | ink `#10242b` | ink `#e6ecee` |
-| Background | canvas `#f3f6f7` or white | canvas `#121618` |
+| Night | `#0A1424` | Dark canvas, OG image background, app icon |
+| Navy | `#0B1A2E` | Dark surface; text colour in the light theme; one-colour mark on light |
+| Facet blue | `#3A6FB8` | Links, buttons and focus in the light theme |
+| Light facet blue | `#7FA8E0` | The same roles in the dark theme, measured at 7.54:1 on night |
+| Silver | `#AEB8C4` | Control borders in the dark theme only, never text |
+| Graphite | `#2A2F35` | Secondary text in the light theme; one-colour mark for print |
+| Mist | `#EEF2F6` | Raised panels in the light theme |
+| Paper | `#F5F7F9` | Light canvas |
 
-One-colour versions exist in black (`-mono`) and white (`-mono-white`) for print and for photos. The app icon is the white mark on a brand square. Severity colours never colour the mark: red, orange and amber mean risk everywhere else in the product.
-
-## Type
-
-IBM Plex Sans for the interface and headings, IBM Plex Mono for codes, domains and figures. See [DESIGN](DESIGN.md).
+The brand never uses red. Red, orange and amber mean risk in this product, and they stay with the severity levels. Every measured pair is in [DESIGN](DESIGN.md).
 
 ## Use
 
-![The default lockup on a light background](brand/do-default.svg)
+![The light lockup on paper](brand/do-light.svg) ![The dark lockup on night](brand/do-dark.svg)
 
-![The dark lockup on a dark background](brand/do-dark.svg)
+Four things not to do:
 
-Do not stretch the mark, rotate it, recolour it, or place it where it loses contrast:
+1. Stretch or squash it.
+2. Recolour it.
+3. Add a shadow, glow, outline or other effect.
+4. Set it on a busy picture.
 
-![Do not stretch](brand/dont-stretch.svg) ![Do not rotate](brand/dont-rotate.svg) ![Do not recolour](brand/dont-recolour.svg) ![Do not use on low contrast](brand/dont-low-contrast.svg)
+![Do not stretch](brand/dont-stretch.svg) ![Do not recolour](brand/dont-recolour.svg)
 
-## Files
+![Do not add effects](brand/dont-effects.svg) ![Do not use on a busy picture](brand/dont-busy.svg)
 
-All in `frontend/public/brand/` unless noted.
+## Where each file goes
 
-| File | What it is |
+All in `frontend/public/brand/`. The files are used as they are; no path in them is edited.
+
+| File | Where it is used |
 | --- | --- |
-| `mark.svg`, `mark-dark.svg`, `mark-mono.svg`, `mark-mono-white.svg` | The mark alone |
-| `wordmark.svg`, `wordmark-dark.svg`, `wordmark-mono.svg`, `wordmark-mono-white.svg` | The wordmark alone |
-| `lockup.svg`, `lockup-dark.svg`, `lockup-mono.svg`, `lockup-mono-white.svg` | Horizontal lockup |
-| `lockup-stacked.svg`, `lockup-stacked-dark.svg`, `lockup-stacked-mono.svg`, `lockup-stacked-mono-white.svg` | Stacked lockup |
-| `app-icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` (180 px) | App and home-screen icons |
-| `og.png` | Link preview, 1200 × 630 |
-| `frontend/public/favicon.svg` | Favicon that follows the system light or dark setting |
-| `frontend/public/favicon.ico` | 16 and 32 px favicon for older browsers |
-| `frontend/public/site.webmanifest` | Web app manifest |
-| `docs/brand/*.svg` | The construction, clear-space, size and usage images on this page |
+| `lockup-on-light.svg` | Header and sign-in page in the light theme |
+| `lockup-on-dark.svg` | Header and sign-in page in the dark theme; source of `og.png` |
+| `mark.svg` | Full-colour mark on dark backgrounds |
+| `mark-on-light.svg` | Full-colour mark on light backgrounds |
+| `mark-mono-white.svg` | Collapsed sidebar and sizes under 24 px on dark |
+| `mark-mono-navy.svg` | Collapsed sidebar and sizes under 24 px on light |
+| `mark-mono-graphite.svg` | One-colour print |
+| `favicon.svg`, `favicon.ico` | Favicon (the ICO holds 16, 32 and 48 px) |
+| `app-icon.svg` | Source of the app icons |
+| `app-icon-180.png` | `apple-touch-icon` |
+| `app-icon-192.png`, `app-icon-512.png` | Web app manifest |
+| `og.png` | Link preview, 1200 × 630: `lockup-on-dark.svg` on night |
 
-The interface draws the mark from `frontend/components/Logo.tsx`, which uses the same paths.
+`frontend/components/Logo.tsx` draws the lockup and the one-colour mark from these files. The images on this page are in `docs/brand/`.
 
 ## Independence
 
-Every page footer says that QazaqShield is an independent project, not a government service, and not affiliated with the banks or bodies it names. Keep that line wherever the brand appears.
+The footer of every public and account page says that QazaqShield is an independent project, not a government service, and not affiliated with the banks or bodies it names. Keep that line wherever the brand appears.
