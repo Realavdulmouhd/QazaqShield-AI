@@ -46,7 +46,12 @@ services:
       QS_HASH_KEY: ${QS_HASH_KEY:?set QS_HASH_KEY in .env (32+ chars)}
       QS_CORS_ORIGINS: '["http://localhost:3000"]'
       QS_TRUSTED_PROXY_HOPS: "1"
-      QS_ENV: production
+      # production unless .env says otherwise; demo data is refused in production.
+      QS_ENV: ${QS_ENV:-production}
+      # Empty means the keep box is refused and no message text is ever stored.
+      QS_CONTENT_KEY: ${QS_CONTENT_KEY:-}
+      QS_CONTENT_RETENTION_DAYS: ${QS_CONTENT_RETENTION_DAYS:-30}
+      QS_RATE_LIMIT_SIGNIN_PER_MINUTE: ${QS_RATE_LIMIT_SIGNIN_PER_MINUTE:-10}
     depends_on:
       db: { condition: service_healthy }
     networks: [data]

@@ -14,6 +14,7 @@ from qazaqshield import __version__
 from qazaqshield.api.auth import router as auth_router
 from qazaqshield.api.middleware import BodySizeLimit, SecurityHeaders
 from qazaqshield.api.routes import ops, router
+from qazaqshield.api.workspace import router as workspace_router
 from qazaqshield.config import Settings, get_settings
 from qazaqshield.ml.registry import LoadedModel, ModelIntegrityError, load_current
 from qazaqshield.services.ratelimit import MemoryRateLimiter, RateLimiter, RedisRateLimiter
@@ -60,7 +61,7 @@ def create_app(
         yield
 
     app = FastAPI(
-        title="QazaqShield AI API",
+        title="QazaqShield API",
         version=__version__,
         summary="Multilingual (kk/ru/en) phishing, fraud and malicious-URL assessment.",
         description=(
@@ -81,7 +82,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Request-ID"],
         expose_headers=[
             "X-Request-ID",
@@ -147,5 +148,6 @@ def create_app(
 
     app.include_router(router)
     app.include_router(auth_router)
+    app.include_router(workspace_router)
     app.include_router(ops)
     return app

@@ -7,7 +7,7 @@ Base path `/v1`. JSON in and out. The live OpenAPI document is served at `/opena
 Send `X-API-Key: qs_<8 hex>_<secret>`. An operator issues keys:
 
 ```bash
-cd backend && uv run qazaqshield create-user --email analyst@example.test --role analyst
+cd backend && uv run qazaqshield create-user --email analyst@qazaqshield.test --role analyst
 ```
 
 The key prints once. Only its HMAC is stored. Scan endpoints also accept anonymous calls (lower rate limit); history and feedback without a receipt need a key or a sign-in token.
@@ -18,14 +18,14 @@ A browser signs in by exchanging its key for a sign-in token (`POST /v1/auth/ses
 | --- | --- |
 | anonymous | scan; send feedback with the receipt from that scan |
 | member | the above, plus history and own scans |
-| analyst | plus `GET /v1/admin/stats` |
-| admin | plus threat-indicator management |
+| analyst | plus `GET /v1/admin/stats`, the workspace routes and cases |
+| admin | plus threat-indicator management, the audit log, system health and users |
 
 ## Endpoints
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/v1/scans/message` | `{"text": "...", "locale": "kk"\|"ru"\|"en"}`; text 1 to 20 000 characters. `locale` sets the explanation language only |
+| POST | `/v1/scans/message` | `{"text": "...", "locale": "kk"\|"ru"\|"en", "keep_for_review"?: false}`; text 1 to 20 000 characters. `locale` sets the explanation language only. `keep_for_review: true` stores the text encrypted; 503 with nothing stored when the server has no content key |
 | POST | `/v1/scans/url` | `{"url": "...", "locale": ...}`; static analysis only, the URL is never fetched |
 | GET | `/v1/scans` | `?limit=1..100&cursor=...&risk=high` |
 | GET | `/v1/scans/{id}` | 404 if it is not yours (admins can read any scan) |
@@ -37,6 +37,26 @@ A browser signs in by exchanging its key for a sign-in token (`POST /v1/auth/ses
 | GET | `/v1/admin/stats` | `?days=1..365` (default 30); aggregate counts |
 | POST | `/v1/admin/threat-indicators` | `{"kind": "domain"\|"url"\|"ip", "value", "source", "threat_type", "confidence"}` |
 | DELETE | `/v1/admin/threat-indicators/{id}` | deactivates |
+| GET | `/v1/attack` | public; the ATT&CK version, techniques, and the techniques for each rule and link finding |
+| GET | `/v1/workspace/status` | analyst; counts of demo scans and cases |
+| GET | `/v1/workspace/overview` | analyst; 30-day counts per day and risk, by risk and language, top rule and link codes, open cases, model version |
+| GET | `/v1/workspace/scans` | analyst; `?page&page_size&sort=created_at\|risk_score&order&risk&kind&language&category&code&domain&demo&kept`; every user's scans, numbered pages with a total |
+| GET | `/v1/workspace/scans/{id}` | analyst; evidence grouped by source, fusion components and the weight `a`, techniques, timeline |
+| GET | `/v1/workspace/indicators` | analyst; `?days&domain&min_risk&feeds`; domains seen in scans with first and last seen, count and finding codes, plus the imported threat list |
+| GET | `/v1/workspace/indicators/stix` | analyst; the same filters as a STIX 2.1 bundle (`application/stix+json;version=2.1`); audited |
+| GET | `/v1/workspace/campaigns` | analyst; `?window_hours&days`; heuristic groups of scans by shared domain or the same set of two or more rules |
+| GET | `/v1/workspace/attack-layer` | analyst; ATT&CK Navigator layer JSON |
+| GET | `/v1/workspace/search` | analyst; `?q=` a scan id, case id or the start of a domain |
+| GET | `/v1/workspace/assignees` | analyst; active analysts and admins |
+| GET, POST | `/v1/cases` | analyst; list (`?status&mine&page`) or open from scan ids `{"title", "scan_ids"}` |
+| GET, PATCH | `/v1/cases/{id}` | analyst; read, or change `status`, `severity`, `assignee_id`, `unassign` |
+| POST | `/v1/cases/{id}/notes`, `/v1/cases/{id}/scans` | analyst; add a note or more scans |
+| GET | `/v1/cases/{id}/scans/{scan_id}/message` | analyst; the kept text of a scan linked to this case, with its evidence; audited, `no-store`; 404 when nothing was kept |
+| GET | `/v1/admin/audit` | admin; `?action&actor&since&page` |
+| GET | `/v1/admin/health` | admin; database, Redis, model, migration, storage, retention, row counts |
+| GET, PATCH | `/v1/admin/users`, `/v1/admin/users/{id}` | admin; list, or change `role` and `is_active`; an admin cannot demote or disable themselves |
+| GET, POST, DELETE | `/v1/me/keys`, `/v1/me/keys/{id}` | any signed-in user; own keys, at most 10 active; a new key's secret is returned once; with a browser sign-in, POST needs `current_key`, one of the user's active keys; revoking a key revokes the keys made from it |
+| GET | `/v1/settings/retention` | any signed-in user; the retention settings, read-only |
 | GET | `/health/live`, `/health/ready` | ready checks the database |
 | GET | `/metrics` | Prometheus; block it at the edge |
 
@@ -60,8 +80,8 @@ A browser signs in by exchanging its key for a sign-in token (`POST /v1/auth/ses
             "threat_intel_matches": []}],
   "recommendations": [{"code": "...", "text": "..."}],
   "limitations": [{"code": "CONTEXT_UNKNOWN", "text": "..."}],
-  "thresholds": {"medium": 0.4089, "high": 0.5162, "critical": 0.601}, "model_weight": 0.6,
-  "model_version": "message-clf-20261223-8c277d6f",
+  "thresholds": {"medium": 0.3447, "high": 0.4328, "critical": 0.5055}, "model_weight": 0.4,
+  "model_version": "message-clf-20261224-d943ede5",
   "analysed_text": "...",
   "created_at": "2026-12-17T10:00:00Z"
 }

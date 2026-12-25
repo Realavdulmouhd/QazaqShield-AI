@@ -20,6 +20,7 @@ dependencies = [
   "tldextract==5.4.0",
   "prometheus-client==0.27.0",
   "redis",
+  "cryptography==51.0.1",
 ]
 
 [dependency-groups]
@@ -31,6 +32,7 @@ dev = [
   "mypy==2.5.0",
   "pip-audit",
   "bandit",
+  "jsonschema==4.25.1",
 ]
 
 [project.scripts]
@@ -58,6 +60,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # Cyrillic/confusable literals are inte
 "src/qazaqshield/engine/rules.py" = ["E501"]
 "src/qazaqshield/engine/i18n.py" = ["E501"]
 "src/qazaqshield/ml/synthetic.py" = ["E501", "S311"]  # not security randomness
+"src/qazaqshield/ml/sealed.py" = ["E501"]  # template text, like synthetic.py
 "src/qazaqshield/ml/*.py" = ["N803", "N806"]  # X/y naming is the sklearn convention
 
 [tool.mypy]

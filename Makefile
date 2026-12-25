@@ -1,4 +1,4 @@
-.PHONY: setup db train api web test test-backend test-frontend e2e lint up down
+.PHONY: setup db demo-data train api web test test-backend test-frontend e2e lint up down
 
 DB_URL ?= postgresql+psycopg://qazaqshield:devpass@localhost:5432/qazaqshield
 
@@ -8,6 +8,10 @@ setup:
 
 db:
 	cd backend && QS_DATABASE_URL=$(DB_URL) uv run alembic upgrade head
+
+# Loads demo rows into the Compose stack. The API refuses while QS_ENV in .env is production.
+demo-data:
+	docker compose exec -T api qazaqshield demo-data
 
 train:
 	cd backend && uv run python -m qazaqshield.ml.train --out ../models --data ../data/synthetic/corpus.jsonl --evaluation ../docs/evaluation.json

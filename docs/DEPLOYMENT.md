@@ -26,6 +26,10 @@ cp .env.example .env
 
 Set `QS_DB_PASSWORD` and `QS_HASH_KEY` to long random values (`python -c "import secrets; print(secrets.token_hex(32))"`; hex, because the password goes into a URL). Keep `.env` out of git; in production use your platform's secret store. **Rotating `QS_HASH_KEY` invalidates every API key, sign-in and receipt**; plan a re-issue.
 
+`QS_CONTENT_KEY` is optional. Leave it empty and the "Keep this message for review" box is refused, so no message text is ever stored. Set it (`python -c "import os, base64; print(base64.b64encode(os.urandom(32)).decode())"`) only if analysts need to read messages senders choose to keep, and store it apart from database backups: anyone with both can read the kept text. Losing it makes kept text unreadable. Kept text is deleted after `QS_CONTENT_RETENTION_DAYS` (30 by default).
+
+`QS_ENV` defaults to `production` in Compose, which refuses demo data. To show the workspace with demo rows on a machine that holds no real data, set `QS_ENV=development` in `.env`, run `docker compose up -d` again so the API reads it, and run `docker compose exec api qazaqshield demo-data` (or `make demo-data` where `make` is installed). Development mode also turns off the production checks on the hash key and the model artifact and lets anyone on the internal network read `/metrics`, so use it only on a machine that holds no real data. Remove the rows with `docker compose exec api qazaqshield demo-data --clear`.
+
 ## Run
 
 ```bash
@@ -101,7 +105,7 @@ The repository's `.gitattributes` forces LF line endings, so files checked out o
 - [ ] Pin `QS_MODEL_SHA256`.
 - [ ] Encrypt the Postgres volume and backups at rest.
 - [ ] Add edge rate limiting or bot protection; per-IP limits alone are weak.
-- [ ] Run `qazaqshield purge-expired` daily (`docker compose exec api qazaqshield purge-expired`). It deletes expired scans, expired sign-in tokens and old audit events.
+- [ ] Run `qazaqshield purge-expired` daily (`docker compose exec api qazaqshield purge-expired`). It deletes expired scans, kept message text past its date, expired sign-in tokens and old audit events.
 - [ ] Ship logs to a store with access control; they hold IP pseudonyms, not IPs.
 - [ ] Confirm personal-data obligations for your jurisdiction (see DATA_GOVERNANCE).
 - [ ] Make sure nothing in the UI or domain suggests government or bank affiliation.
@@ -112,9 +116,9 @@ The repository's `.gitattributes` forces LF line endings, so files checked out o
 
 ## Incident response
 
-1. Contain. Revoke affected API keys (`UPDATE api_keys SET revoked_at = now() WHERE prefix = '...'`); that also ends every sign-in made with them. To sign everyone out, `UPDATE web_logins SET revoked_at = now() WHERE revoked_at IS NULL`. Rotate `QS_HASH_KEY` if it may have leaked, and take the web container off the edge if needed.
-2. Assess. `audit_events` records key issuance, sign-ins, failed sign-ins, sign-outs, feedback and indicator changes with request ids; API logs carry the same ids.
-3. Notify. Users and, where required, the regulator. Message text is never stored, which limits what a breach can expose; say exactly what was.
+1. Contain. Revoke affected API keys in Settings, which also revokes every key created from them and ends every sign-in made with any of them. The SQL route (`UPDATE api_keys SET revoked_at = now() WHERE prefix = '...'`) ends the sign-ins but not the child keys: repeat it for every row whose `parent_key_id` was revoked, until none is left. Check the `api_key.create` audit events since the suspected theft. To sign everyone out, `UPDATE web_logins SET revoked_at = now() WHERE revoked_at IS NULL`. Rotate `QS_HASH_KEY` if it may have leaked. If `QS_CONTENT_KEY` may have leaked, set a new one and run `DELETE FROM stored_messages`: the new key cannot read the old rows, and deleting them keeps them from anyone who holds the old key and a dump. Backups made before that keep them until they expire. Take the web container off the edge if needed.
+2. Assess. `audit_events` records key issuance, sign-ins, failed sign-ins, sign-outs, feedback, indicator changes, case changes, exports and every reading of a kept message; API logs carry the request ids.
+3. Notify. Users and, where required, the regulator. Message text is stored only when its sender ticked "Keep this message for review", and then only as ciphertext for 30 days; say exactly what was exposed, and whether `QS_CONTENT_KEY` was among it.
 4. Recover and review. Patch, redeploy from a clean build, write up the cause and add a test.
 
 ## Upgrades

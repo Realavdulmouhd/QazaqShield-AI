@@ -28,6 +28,8 @@ class Decision:
 class RateLimiter(Protocol):
     def hit(self, key: str, limit: int, window: int = 60) -> Decision: ...
 
+    def health(self) -> str: ...
+
 
 class MemoryRateLimiter:
     """Per-process counters with a bounded table.
@@ -63,6 +65,9 @@ class MemoryRateLimiter:
         reset = int((bucket + 1) * window - now) + 1
         return Decision(n <= limit, limit, max(0, limit - n), reset)
 
+    def health(self) -> str:
+        return "not configured (per-process rate limits)"
+
 
 class RedisRateLimiter:
     """Shared counters in Redis. If Redis is down, requests are not failed:
@@ -81,6 +86,13 @@ class RedisRateLimiter:
         except self._redis_error as exc:
             log.warning("rate_limit_redis_unavailable", error_type=type(exc).__name__)
             return self._fallback.hit(key, limit, window)
+
+    def health(self) -> str:
+        try:
+            self._r.ping()
+        except self._redis_error:
+            return "unreachable (per-process rate limits)"
+        return "ok"
 
     def _hit(self, key: str, limit: int, window: int) -> Decision:
         now = time.time()

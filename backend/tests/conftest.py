@@ -58,7 +58,8 @@ def db(migrated_db: str) -> Iterator[None]:
     with eng.begin() as c:
         c.execute(
             text(
-                "TRUNCATE scans, scan_indicators, feedback, audit_events, web_logins, "
+                "TRUNCATE scans, scan_indicators, feedback, audit_events, web_logins, cases, "
+                "case_scans, case_events, stored_messages, "
                 "api_keys, users, threat_indicators, model_versions RESTART IDENTITY CASCADE"
             )
         )

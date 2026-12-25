@@ -18,7 +18,8 @@ from qazaqshield.api.deps import (
     UserCaller,
 )
 from qazaqshield.db.models import ThreatIndicator
-from qazaqshield.services import scans
+from qazaqshield.engine import attack
+from qazaqshield.services import content, scans
 from qazaqshield.services.threat_intel import normalize_indicator
 
 router = APIRouter(prefix="/v1")
@@ -53,10 +54,15 @@ COMMON: dict[int | str, dict[str, Any]] = {
 def scan_message(
     body: s.MessageScanRequest, session: DbSession, caller: LimitedCaller, model: ModelDep
 ) -> s.AssessmentOut:
-    """The text is analysed in memory and discarded. The stored scan record holds a keyed
-    fingerprint, the category, risk level and indicator codes, and expires after the
-    retention period."""
-    return scans.scan_message(session, body.text, body.locale, model, caller.user_id)
+    """The text is analysed in memory and discarded unless keep_for_review is set. The
+    stored scan record holds a keyed fingerprint, the category, risk level and indicator
+    codes, and expires after the retention period."""
+    try:
+        return scans.scan_message(
+            session, body.text, body.locale, model, caller.user_id, body.keep_for_review
+        )
+    except content.StorageUnavailableError as exc:
+        raise HTTPException(503, "message storage is not configured") from exc
 
 
 @router.post(
@@ -152,6 +158,24 @@ def model_info(model: ModelDep) -> s.ModelInfoOut:
         fusion=m.get("fusion"),
         data=m["data"],
         evaluation=m["evaluation"],
+    )
+
+
+@router.get(
+    "/attack",
+    response_model=s.AttackMapOut,
+    tags=["transparency"],
+    summary="The ATT&CK techniques each rule and link finding maps to",
+)
+def attack_map() -> s.AttackMapOut:
+    return s.AttackMapOut(
+        attack_version=attack.ATTACK_VERSION,
+        techniques=[
+            {"id": k, "name": v, "url": attack.technique_url(k)}
+            for k, v in sorted(attack.TECHNIQUES.items())
+        ],
+        rules={k: list(v) for k, v in sorted(attack.RULE_TECHNIQUES.items())},
+        link_findings={k: list(v) for k, v in sorted(attack.URL_FINDINGS.items())},
     )
 
 

@@ -111,6 +111,11 @@ INDICATORS: dict[str, dict[Locale, str]] = {
         "ru": "Содержит стандартное предупреждение (мошенники могут его копировать)",
         "kk": "Стандартты ескерту бар (алаяқтар да көшіруі мүмкін)",
     },
+    "PEER_REPAYMENT": {
+        "en": "Says the sender is paying you back; a card number alone lets them send money, not take it",
+        "ru": "Отправитель пишет, что возвращает вам деньги; по одному номеру карты можно перевести деньги, но не списать",
+        "kk": "Жіберуші сізге ақша қайтаратынын айтады; карта нөмірі бойынша картаға ақша салуға ғана болады, одан ақша алуға болмайды",
+    },
     "OBFUSCATION_ZERO_WIDTH": {
         "en": "Hidden zero-width characters split words",
         "ru": "Скрытые символы нулевой ширины разбивают слова",
@@ -359,7 +364,7 @@ FINDINGS: dict[str, dict[Locale, str]] = {
     "HOMOGRAPH_OF_BRAND": {
         "en": "Look-alike letters imitate {brand}",
         "ru": "Похожие буквы подделывают {brand}",
-        "kk": "Ұқсас әріптер {brand} атауын жасанды түрде қайталайды",
+        "kk": "Ұқсас әріптер арқылы {brand} атауына еліктейді",
     },
     "BRAND_ON_UNOFFICIAL_DOMAIN": {
         "en": "Uses the {brand} name on a domain not on its list",
