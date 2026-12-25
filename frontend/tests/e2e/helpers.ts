@@ -4,6 +4,7 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 export const BASE = process.env.QS_WEB_URL ?? "http://localhost:3000";
 export const ANALYST_KEY = process.env.QS_E2E_ANALYST_KEY ?? "";
 export const MEMBER_KEY = process.env.QS_E2E_MEMBER_KEY ?? "";
+export const ADMIN_KEY = process.env.QS_E2E_ADMIN_KEY ?? "";
 
 export function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -24,7 +25,7 @@ export function collectOutsideHosts(page: Page): string[] {
 }
 
 export async function axe(page: Page): Promise<string[]> {
-  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 

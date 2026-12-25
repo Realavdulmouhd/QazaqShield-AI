@@ -16,7 +16,10 @@ test.describe("API down", () => {
   test("method page still explains the method without live values", async ({ page }) => {
     await page.goto("/ru/method");
     await expect(page.locator("ol.pipeline li")).toHaveCount(5);
-    await expect(page.locator(".empty")).toContainText("не удалось загрузить");
+    // The fusion values and the ATT&CK table both come from the API.
+    await expect(page.locator(".empty")).toHaveCount(2);
+    await expect(page.locator(".empty").first()).toContainText("не удалось загрузить");
+    await expect(page.locator(".empty").last()).toContainText("Не удалось загрузить сопоставление");
   });
 
   test("checker reports the service as unavailable", async ({ page }) => {
@@ -24,6 +27,12 @@ test.describe("API down", () => {
     await page.getByRole("button", { name: "SMS код" }).click();
     await page.getByRole("button", { name: "Тексеру", exact: true }).click();
     await expect(page.locator("p.alert")).toContainText("Талдау қызметі қазір қолжетімсіз");
+  });
+
+  test("the workspace says the API is down instead of failing", async ({ page, context }) => {
+    await context.addCookies([{ name: "qs_login", value: "qsw_unreachable", url: DOWN!, httpOnly: true }]);
+    await page.goto("/en/workspace");
+    await expect(page.locator("p.alert")).toContainText("The API is not reachable");
   });
 
   test("sign-in reports the service as unavailable", async ({ page }) => {

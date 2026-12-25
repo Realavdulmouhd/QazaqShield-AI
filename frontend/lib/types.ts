@@ -85,7 +85,37 @@ export interface ModelInfo {
     warning: string;
     results: Record<string, SystemResult>;
     fused_risk?: Record<"medium_or_above" | "high_or_above", FusedLevel>;
+    sealed?: SealedEvaluation;
   };
+}
+
+/** One score per metric: the sealed set is scored once, not over folds. */
+export interface SealedResult {
+  macro_f1: number;
+  binary_precision: number;
+  binary_recall: number;
+  false_positive_rate: number;
+  pr_auc?: number;
+}
+
+/** Caught and false-alarm counts on the sealed set, for all languages and each one. */
+export interface SealedCounts {
+  malicious: number;
+  benign: number;
+  caught: number;
+  missed: number;
+  false_alarms: number;
+  correctly_passed: number;
+  recall: number | null;
+  false_alarm_rate: number | null;
+}
+
+export interface SealedEvaluation {
+  templates: number;
+  examples: number;
+  results: Record<string, SealedResult>;
+  fused_risk: Record<"medium_or_above" | "high_or_above", FusedLevel>;
+  counts?: Record<"rules_only" | "model_only" | "hybrid_classifier" | "fused_medium_or_above", Record<string, SealedCounts>>;
 }
 
 export interface Rates {

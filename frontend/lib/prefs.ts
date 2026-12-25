@@ -8,6 +8,8 @@ export type Area = "public" | "account";
 export const THEME_COOKIE: Record<Area, string> = { public: "qs_theme", account: "qs_theme_account" };
 export const DEFAULT_THEME: Record<Area, Theme> = { public: "light", account: "dark" };
 export const LOCALE_COOKIE = "qs_locale";
+/** "1" when the workspace sidebar is collapsed to icons. */
+export const SIDEBAR_COOKIE = "qs_ws_side";
 export const DEFAULT_LOCALE: Locale = "kk";
 export const PREF_MAX_AGE = 60 * 60 * 24 * 365;
 

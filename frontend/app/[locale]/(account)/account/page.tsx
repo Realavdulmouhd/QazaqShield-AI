@@ -30,6 +30,9 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           ) : null}
         </tbody>
       </table>
+      {account.user.role === "member" ? null : (
+        <p><a className="btn" href={`/${locale}/workspace`}>{a.openWorkspace}</a></p>
+      )}
       <form method="post" action="/api/auth/signout" className="actions">
         <input type="hidden" name="locale" value={locale} />
         <button className="btn btn--quiet" type="submit">{a.signout}</button>
