@@ -4,7 +4,8 @@ Ordered by what most improves real-world usefulness. Nothing here is promised by
 
 ## Next release
 
-The signed-in workspace: cases that group related scans, message storage for users who consent to it, a threat-intelligence view, analyst pages behind the sign-in this release adds, and a technical report with a citation file. Each will ship with its own docs and tests.
+1. A fusion that lets a confident classifier reach Medium without a rule hit, refitted on the training folds, for the Kazakh scams set 6 lost in fusion (a "new number" request for money, a fake eGov page); rules for the scams set 7 missed (a "support" chat asking to reply with the code, a deposit offer with no link) and its false alarms (a gift collection, "I'll send you my half", a bank warning), for the English ones from set 6 and for the informal "send the numbers we sent" from set 5; then an eighth sealed set.
+2. Case retention: cases and notes have no deletion job yet.
 
 ## After that
 
@@ -23,4 +24,4 @@ The signed-in workspace: cases that group related scans, message storage for use
 
 ## Not planned
 
-Automatic blocking or takedown requests, sender attribution, storing message text.
+Automatic blocking or takedown requests, sender attribution, storing message text without its sender's consent.

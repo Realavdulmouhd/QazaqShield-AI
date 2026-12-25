@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use QazaqShield, please cite it as below."
+title: "QazaqShield"
+abstract: "Checks messages and links for phishing, fraud and social engineering in Kazakh, Russian and English, with a workspace for analysts."
+type: software
+authors:
+  - family-names: "Suleiman"
+    given-names: "Abdulrahman"
+    orcid: "https://orcid.org/0009-0008-8213-2555"
+license: Apache-2.0
+repository-code: "https://github.com/Realavdulmouhd/QazaqShield-AI"
+url: "https://github.com/Realavdulmouhd/QazaqShield-AI"
+keywords:
+  - phishing detection
+  - fraud
+  - social engineering
+  - Kazakh
+  - Russian
+  - STIX
+  - MITRE ATT&CK
