@@ -1,0 +1,482 @@
+{
+  "templates": 56,
+  "examples": 624,
+  "label_counts": {
+    "benign": 288,
+    "credential_harvesting": 96,
+    "fake_job": 48,
+    "fake_scholarship": 48,
+    "financial_fraud": 48,
+    "impersonation": 48,
+    "malicious_attachment": 48
+  },
+  "language_counts": {
+    "en": 155,
+    "kk": 162,
+    "mixed": 153,
+    "ru": 154
+  },
+  "rules_sha256": "e843a85da195c3d49fa9a53290a1fee520a23ba59695d348a718cc931c81e189",
+  "results": {
+    "rules_only": {
+      "n": 624,
+      "macro_f1": 0.552,
+      "binary_precision": 0.8442,
+      "binary_recall": 0.5,
+      "binary_f1": 0.628,
+      "false_positive_rate": 0.1076,
+      "per_language_binary_f1": {
+        "en": 0.4174,
+        "kk": 0.6667,
+        "mixed": 0.8333,
+        "ru": 0.5455
+      }
+    },
+    "char_word_tfidf_lr_calibrated": {
+      "n": 624,
+      "macro_f1": 0.626,
+      "binary_precision": 0.9537,
+      "binary_recall": 0.7351,
+      "binary_f1": 0.8303,
+      "false_positive_rate": 0.0417,
+      "per_language_binary_f1": {
+        "en": 0.6,
+        "kk": 0.8333,
+        "mixed": 0.95,
+        "ru": 0.8772
+      },
+      "pr_auc": 0.9615,
+      "brier_binary": 0.0941,
+      "ece_top_label": 0.0853
+    },
+    "hybrid_text_rules_lr_calibrated": {
+      "n": 624,
+      "macro_f1": 0.7046,
+      "binary_precision": 0.9077,
+      "binary_recall": 0.7024,
+      "binary_f1": 0.7919,
+      "false_positive_rate": 0.0833,
+      "per_language_binary_f1": {
+        "en": 0.623,
+        "kk": 0.7692,
+        "mixed": 0.9231,
+        "ru": 0.8148
+      },
+      "pr_auc": 0.9321,
+      "brier_binary": 0.1166,
+      "ece_top_label": 0.0725
+    }
+  },
+  "fused_risk": {
+    "medium_or_above": {
+      "overall": {
+        "recall": 0.872,
+        "false_alarm_rate": 0.1319,
+        "malicious": 336,
+        "benign": 288
+      },
+      "per_language": {
+        "kk": {
+          "recall": 0.9167,
+          "false_alarm_rate": 0.2308,
+          "malicious": 84,
+          "benign": 78
+        },
+        "ru": {
+          "recall": 0.9405,
+          "false_alarm_rate": 0.1857,
+          "malicious": 84,
+          "benign": 70
+        },
+        "en": {
+          "recall": 0.7619,
+          "false_alarm_rate": 0.0986,
+          "malicious": 84,
+          "benign": 71
+        },
+        "mixed": {
+          "recall": 0.869,
+          "false_alarm_rate": 0.0,
+          "malicious": 84,
+          "benign": 69
+        }
+      },
+      "per_class_recall": {
+        "credential_harvesting": 0.8125,
+        "financial_fraud": 0.7292,
+        "impersonation": 0.9583,
+        "fake_job": 1.0,
+        "fake_scholarship": 0.7917,
+        "malicious_attachment": 1.0
+      },
+      "template_flag_rate": {
+        "s7-en-01": 0.0,
+        "s7-en-02": 0.0,
+        "s7-en-03": 0.0,
+        "s7-en-04": 0.0,
+        "s7-en-05": 1.0,
+        "s7-en-06": 0.0,
+        "s7-en-07": 0.0,
+        "s7-en-08": 1.0,
+        "s7-en-09": 0.1667,
+        "s7-en-10": 0.75,
+        "s7-en-11": 0.8333,
+        "s7-en-12": 1.0,
+        "s7-en-13": 0.5833,
+        "s7-en-14": 1.0,
+        "s7-kk-01": 0.0,
+        "s7-kk-02": 0.0,
+        "s7-kk-03": 0.0,
+        "s7-kk-04": 0.0,
+        "s7-kk-05": 1.0,
+        "s7-kk-06": 0.0,
+        "s7-kk-07": 0.6,
+        "s7-kk-08": 0.6667,
+        "s7-kk-09": 1.0,
+        "s7-kk-10": 1.0,
+        "s7-kk-11": 1.0,
+        "s7-kk-12": 1.0,
+        "s7-kk-13": 0.75,
+        "s7-kk-14": 1.0,
+        "s7-mx-01": 0.0,
+        "s7-mx-02": 0.0,
+        "s7-mx-03": 0.0,
+        "s7-mx-04": 0.0,
+        "s7-mx-05": 0.0,
+        "s7-mx-06": 0.0,
+        "s7-mx-07": 0.0,
+        "s7-mx-08": 1.0,
+        "s7-mx-09": 1.0,
+        "s7-mx-10": 0.1667,
+        "s7-mx-11": 1.0,
+        "s7-mx-12": 1.0,
+        "s7-mx-13": 0.9167,
+        "s7-mx-14": 1.0,
+        "s7-ru-01": 0.0,
+        "s7-ru-02": 0.0,
+        "s7-ru-03": 0.0,
+        "s7-ru-04": 1.0,
+        "s7-ru-05": 0.0,
+        "s7-ru-06": 0.0833,
+        "s7-ru-07": 0.0,
+        "s7-ru-08": 0.6667,
+        "s7-ru-09": 1.0,
+        "s7-ru-10": 1.0,
+        "s7-ru-11": 1.0,
+        "s7-ru-12": 1.0,
+        "s7-ru-13": 0.9167,
+        "s7-ru-14": 1.0
+      }
+    },
+    "high_or_above": {
+      "overall": {
+        "recall": 0.7768,
+        "false_alarm_rate": 0.1076,
+        "malicious": 336,
+        "benign": 288
+      },
+      "per_language": {
+        "kk": {
+          "recall": 0.7262,
+          "false_alarm_rate": 0.1538,
+          "malicious": 84,
+          "benign": 78
+        },
+        "ru": {
+          "recall": 0.8333,
+          "false_alarm_rate": 0.1714,
+          "malicious": 84,
+          "benign": 70
+        },
+        "en": {
+          "recall": 0.7024,
+          "false_alarm_rate": 0.0986,
+          "malicious": 84,
+          "benign": 71
+        },
+        "mixed": {
+          "recall": 0.8452,
+          "false_alarm_rate": 0.0,
+          "malicious": 84,
+          "benign": 69
+        }
+      },
+      "per_class_recall": {
+        "credential_harvesting": 0.75,
+        "financial_fraud": 0.4583,
+        "impersonation": 0.9583,
+        "fake_job": 0.8333,
+        "fake_scholarship": 0.6875,
+        "malicious_attachment": 1.0
+      },
+      "template_flag_rate": {
+        "s7-en-01": 0.0,
+        "s7-en-02": 0.0,
+        "s7-en-03": 0.0,
+        "s7-en-04": 0.0,
+        "s7-en-05": 1.0,
+        "s7-en-06": 0.0,
+        "s7-en-07": 0.0,
+        "s7-en-08": 0.9167,
+        "s7-en-09": 0.0,
+        "s7-en-10": 0.5833,
+        "s7-en-11": 0.8333,
+        "s7-en-12": 1.0,
+        "s7-en-13": 0.5833,
+        "s7-en-14": 1.0,
+        "s7-kk-01": 0.0,
+        "s7-kk-02": 0.0,
+        "s7-kk-03": 0.0,
+        "s7-kk-04": 0.0,
+        "s7-kk-05": 1.0,
+        "s7-kk-06": 0.0,
+        "s7-kk-07": 0.0,
+        "s7-kk-08": 0.5,
+        "s7-kk-09": 1.0,
+        "s7-kk-10": 0.0833,
+        "s7-kk-11": 1.0,
+        "s7-kk-12": 1.0,
+        "s7-kk-13": 0.5,
+        "s7-kk-14": 1.0,
+        "s7-mx-01": 0.0,
+        "s7-mx-02": 0.0,
+        "s7-mx-03": 0.0,
+        "s7-mx-04": 0.0,
+        "s7-mx-05": 0.0,
+        "s7-mx-06": 0.0,
+        "s7-mx-07": 0.0,
+        "s7-mx-08": 1.0,
+        "s7-mx-09": 1.0,
+        "s7-mx-10": 0.1667,
+        "s7-mx-11": 1.0,
+        "s7-mx-12": 1.0,
+        "s7-mx-13": 0.75,
+        "s7-mx-14": 1.0,
+        "s7-ru-01": 0.0,
+        "s7-ru-02": 0.0,
+        "s7-ru-03": 0.0,
+        "s7-ru-04": 1.0,
+        "s7-ru-05": 0.0,
+        "s7-ru-06": 0.0,
+        "s7-ru-07": 0.0,
+        "s7-ru-08": 0.5833,
+        "s7-ru-09": 1.0,
+        "s7-ru-10": 1.0,
+        "s7-ru-11": 1.0,
+        "s7-ru-12": 0.3333,
+        "s7-ru-13": 0.9167,
+        "s7-ru-14": 1.0
+      }
+    }
+  },
+  "counts": {
+    "rules_only": {
+      "all": {
+        "malicious": 336,
+        "benign": 288,
+        "caught": 168,
+        "missed": 168,
+        "false_alarms": 31,
+        "correctly_passed": 257,
+        "recall": 0.5,
+        "false_alarm_rate": 0.1076
+      },
+      "kk": {
+        "malicious": 84,
+        "benign": 78,
+        "caught": 48,
+        "missed": 36,
+        "false_alarms": 12,
+        "correctly_passed": 66,
+        "recall": 0.5714,
+        "false_alarm_rate": 0.1538
+      },
+      "ru": {
+        "malicious": 84,
+        "benign": 70,
+        "caught": 36,
+        "missed": 48,
+        "false_alarms": 12,
+        "correctly_passed": 58,
+        "recall": 0.4286,
+        "false_alarm_rate": 0.1714
+      },
+      "en": {
+        "malicious": 84,
+        "benign": 71,
+        "caught": 24,
+        "missed": 60,
+        "false_alarms": 7,
+        "correctly_passed": 64,
+        "recall": 0.2857,
+        "false_alarm_rate": 0.0986
+      },
+      "mixed": {
+        "malicious": 84,
+        "benign": 69,
+        "caught": 60,
+        "missed": 24,
+        "false_alarms": 0,
+        "correctly_passed": 69,
+        "recall": 0.7143,
+        "false_alarm_rate": 0.0
+      }
+    },
+    "model_only": {
+      "all": {
+        "malicious": 336,
+        "benign": 288,
+        "caught": 247,
+        "missed": 89,
+        "false_alarms": 12,
+        "correctly_passed": 276,
+        "recall": 0.7351,
+        "false_alarm_rate": 0.0417
+      },
+      "kk": {
+        "malicious": 84,
+        "benign": 78,
+        "caught": 60,
+        "missed": 24,
+        "false_alarms": 0,
+        "correctly_passed": 78,
+        "recall": 0.7143,
+        "false_alarm_rate": 0.0
+      },
+      "ru": {
+        "malicious": 84,
+        "benign": 70,
+        "caught": 75,
+        "missed": 9,
+        "false_alarms": 12,
+        "correctly_passed": 58,
+        "recall": 0.8929,
+        "false_alarm_rate": 0.1714
+      },
+      "en": {
+        "malicious": 84,
+        "benign": 71,
+        "caught": 36,
+        "missed": 48,
+        "false_alarms": 0,
+        "correctly_passed": 71,
+        "recall": 0.4286,
+        "false_alarm_rate": 0.0
+      },
+      "mixed": {
+        "malicious": 84,
+        "benign": 69,
+        "caught": 76,
+        "missed": 8,
+        "false_alarms": 0,
+        "correctly_passed": 69,
+        "recall": 0.9048,
+        "false_alarm_rate": 0.0
+      }
+    },
+    "hybrid_classifier": {
+      "all": {
+        "malicious": 336,
+        "benign": 288,
+        "caught": 236,
+        "missed": 100,
+        "false_alarms": 24,
+        "correctly_passed": 264,
+        "recall": 0.7024,
+        "false_alarm_rate": 0.0833
+      },
+      "kk": {
+        "malicious": 84,
+        "benign": 78,
+        "caught": 60,
+        "missed": 24,
+        "false_alarms": 12,
+        "correctly_passed": 66,
+        "recall": 0.7143,
+        "false_alarm_rate": 0.1538
+      },
+      "ru": {
+        "malicious": 84,
+        "benign": 70,
+        "caught": 66,
+        "missed": 18,
+        "false_alarms": 12,
+        "correctly_passed": 58,
+        "recall": 0.7857,
+        "false_alarm_rate": 0.1714
+      },
+      "en": {
+        "malicious": 84,
+        "benign": 71,
+        "caught": 38,
+        "missed": 46,
+        "false_alarms": 0,
+        "correctly_passed": 71,
+        "recall": 0.4524,
+        "false_alarm_rate": 0.0
+      },
+      "mixed": {
+        "malicious": 84,
+        "benign": 69,
+        "caught": 72,
+        "missed": 12,
+        "false_alarms": 0,
+        "correctly_passed": 69,
+        "recall": 0.8571,
+        "false_alarm_rate": 0.0
+      }
+    },
+    "fused_medium_or_above": {
+      "all": {
+        "malicious": 336,
+        "benign": 288,
+        "caught": 293,
+        "missed": 43,
+        "false_alarms": 38,
+        "correctly_passed": 250,
+        "recall": 0.872,
+        "false_alarm_rate": 0.1319
+      },
+      "kk": {
+        "malicious": 84,
+        "benign": 78,
+        "caught": 77,
+        "missed": 7,
+        "false_alarms": 18,
+        "correctly_passed": 60,
+        "recall": 0.9167,
+        "false_alarm_rate": 0.2308
+      },
+      "ru": {
+        "malicious": 84,
+        "benign": 70,
+        "caught": 79,
+        "missed": 5,
+        "false_alarms": 13,
+        "correctly_passed": 57,
+        "recall": 0.9405,
+        "false_alarm_rate": 0.1857
+      },
+      "en": {
+        "malicious": 84,
+        "benign": 71,
+        "caught": 64,
+        "missed": 20,
+        "false_alarms": 7,
+        "correctly_passed": 64,
+        "recall": 0.7619,
+        "false_alarm_rate": 0.0986
+      },
+      "mixed": {
+        "malicious": 84,
+        "benign": 69,
+        "caught": 73,
+        "missed": 11,
+        "false_alarms": 0,
+        "correctly_passed": 69,
+        "recall": 0.869,
+        "false_alarm_rate": 0.0
+      }
+    }
+  }
+}
