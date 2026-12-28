@@ -20,7 +20,7 @@ RUN mkdir -p /app/models /app/data && \
     /app/.venv/bin/python -m qazaqshield.ml.train --out /app/models --data /app/data/corpus.jsonl --evaluation /app/models/evaluation.json > /app/models/train.log
 
 FROM python:3.13-slim AS runtime
-RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
+RUN python -m pip uninstall --yes pip && groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
 WORKDIR /app
 COPY --from=build --chown=root:root /app /app
 ENV PATH=/app/.venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
