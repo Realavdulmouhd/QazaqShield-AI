@@ -27,8 +27,10 @@ def key_prefix(token: str) -> str | None:
     return parts[1] if set(parts[1]) <= _HEX else None
 
 
-def find_key(session: Session, token: str) -> tuple[ApiKey, User] | None:
-    """Return the key and its user when the key is valid, not revoked and the user active."""
+def find_key(session: Session, token: str, touch: bool = True) -> tuple[ApiKey, User] | None:
+    """Return the key and its user when the key is valid, not revoked and the user active.
+
+    With touch, the key's last use is recorded; a key only being checked is not touched."""
     if key_prefix(token) is None:
         return None
     row = session.execute(
@@ -37,9 +39,10 @@ def find_key(session: Session, token: str) -> tuple[ApiKey, User] | None:
     if row is None or row[0].revoked_at is not None or not row[1].is_active:
         return None
     key, user = row
-    session.execute(
-        update(ApiKey).where(ApiKey.id == key.id).values(last_used_at=datetime.now(UTC))
-    )
+    if touch:
+        session.execute(
+            update(ApiKey).where(ApiKey.id == key.id).values(last_used_at=datetime.now(UTC))
+        )
     return key, user
 
 

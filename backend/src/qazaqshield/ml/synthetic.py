@@ -1006,6 +1006,27 @@ TEMPLATES: list[tuple[str, str, str, str]] = [
         "en",
         "Grandma is home from the hospital and doing fine. We'll visit on Sunday.",
     ),
+    # A friend paying the reader back may ask for a card number; without these the
+    # only card-number-and-repayment message in training is a scam.
+    (
+        "bn-ru-26",
+        "benign",
+        "ru",
+        "{name}, скинь номер карты, я тебе переведу {amount} тг за билеты в кино.",
+    ),
+    (
+        "bn-kk-26",
+        "benign",
+        "kk",
+        "{name}, карта нөміріңді жазшы, кешегі түскі асқа {amount} теңге аударамын.",
+    ),
+    (
+        "bn-en-20",
+        "benign",
+        "en",
+        "Hey {name}, send me your card number and I'll pay you back the {amount} tenge for the taxi.",
+    ),
+    ("bn-mx-10", "benign", "mixed", "{name}, карта номерін скинь, за обед {amount} тг қайтарамын."),
 ]
 
 
@@ -1048,10 +1069,14 @@ def _fill(template: str, rng: random.Random) -> str:
     return out
 
 
-def generate(per_template: int = 12, seed: int = 20261217) -> list[Example]:
+def generate(
+    per_template: int = 12,
+    seed: int = 20261217,
+    templates: list[tuple[str, str, str, str]] | None = None,
+) -> list[Example]:
     rng = random.Random(seed)
     examples: list[Example] = []
-    for campaign, label, lang, template in TEMPLATES:
+    for campaign, label, lang, template in TEMPLATES if templates is None else templates:
         seen: set[str] = set()
         attempts = 0
         while len(seen) < per_template and attempts < per_template * 10:

@@ -35,6 +35,7 @@ from qazaqshield.engine.i18n import (
 from qazaqshield.engine.normalize import normalize
 from qazaqshield.engine.pipeline import DEFAULT_FUSION, Assessment, assess_message, risk_level
 from qazaqshield.ml.registry import LoadedModel
+from qazaqshield.services import content
 from qazaqshield.services.crypto import generate_receipt, keyed_digest
 from qazaqshield.services.threat_intel import make_lookup
 from qazaqshield.urlintel.analyzer import UrlAnalysis, analyze_url
@@ -124,10 +125,12 @@ def _persist(
     indicators: list[tuple[str, str, str, float]],
     owner_id: uuid.UUID | None,
     model: LoadedModel | None,
+    now: datetime | None = None,
+    is_demo: bool = False,
 ) -> tuple[Scan, str | None]:
     settings = get_settings()
     receipt, receipt_digest = (None, None) if owner_id else generate_receipt()
-    now = datetime.now(UTC)
+    now = now or datetime.now(UTC)
     scan = Scan(
         kind=kind,
         owner_id=owner_id,
@@ -146,6 +149,7 @@ def _persist(
         model_version_id=_model_version_id(session, model),
         created_at=now,
         expires_at=now + timedelta(days=settings.scan_retention_days),
+        is_demo=is_demo,
     )
     scan.indicators = [
         ScanIndicator(code=c, source=src, severity=sev, weight=w) for c, src, sev, w in indicators
@@ -155,13 +159,36 @@ def _persist(
     return scan, receipt
 
 
+def stored_indicators(a: Assessment) -> list[tuple[str, str, str, float]]:
+    """The indicator codes kept for a message scan. URL_RISK sums up a link in the
+    reply; the stored row also keeps each finding behind it, so the workspace can show
+    link findings and map them to ATT&CK without the URL itself."""
+    rows: list[tuple[str, str, str, float]] = [
+        (i.code, i.source, i.severity, i.weight) for i in a.indicators
+    ]
+    seen = {(code, source) for code, source, _, _ in rows}
+    for u in a.urls:
+        if u.score < 0.25 and not u.threat_matches:
+            continue
+        for f in u.findings:
+            if f.weight > 0 and (f.code, "url") not in seen:
+                seen.add((f.code, "url"))
+                rows.append((f.code, "url", f.severity, f.weight))
+    return rows
+
+
 def scan_message(
     session: Session,
     text: str,
     locale: Locale,
     model: LoadedModel | None,
     owner_id: uuid.UUID | None,
+    keep_for_review: bool = False,
 ) -> s.AssessmentOut:
+    # Refuse before any work, so a request to keep text never ends with a scan that
+    # silently kept nothing.
+    if keep_for_review and not content.storage_enabled():
+        raise content.StorageUnavailableError
     a: Assessment = assess_message(
         text, model=model, threat_lookup=make_lookup(session), locale=locale
     )
@@ -175,11 +202,15 @@ def scan_message(
         confidence=a.model_confidence,
         language=a.language.language,
         urls=a.urls,
-        components=a.components,
-        indicators=[(i.code, i.source, i.severity, i.weight) for i in a.indicators],
+        # The weight is stored so the scan page can show the formula that produced the
+        # score; -1 means no model ran, as for model_p_non_benign.
+        components={**a.components, "model_weight": a.model_weight or -1.0},
+        indicators=stored_indicators(a),
         owner_id=owner_id,
         model=model,
     )
+    if keep_for_review:
+        content.keep(session, scan.id, text, scan.expires_at)
     return s.AssessmentOut(
         scan_id=scan.id,
         receipt=receipt,
@@ -403,7 +434,8 @@ def purge_expired(session: Session, now: datetime | None = None) -> dict[str, in
         )
     )
     logins = rowcount(session.execute(delete(WebLogin).where(WebLogin.expires_at <= now)))
-    return {"scans": scans, "audit_events": audits, "web_logins": logins}
+    kept = content.purge(session, now)
+    return {"scans": scans, "audit_events": audits, "web_logins": logins, "stored_messages": kept}
 
 
 def rowcount(result: object) -> int:

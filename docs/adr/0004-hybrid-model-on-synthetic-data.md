@@ -12,4 +12,4 @@ Logistic regression over character and word TF-IDF plus rule features, calibrate
 
 ## Consequences
 
-Works on the shapes of scams written into the templates; unknown on real traffic. The rules-only baseline is biased upward because one person wrote both the rules and the data.
+Works on the shapes of scams written into the templates; unknown on real traffic. The rules-only baseline is biased upward because one person wrote both the rules and the data, which is why it beats the hybrid in cross-validation (0.816 against 0.730 macro-F1). On templates written after the rules were frozen (`ml/sealed_set.py`), the hybrid scored higher than rules alone on all seven sets so far: 0.742 against 0.479, 0.851 against 0.804, 0.832 against 0.678, 0.730 against 0.495, 0.873 against 0.748, 0.841 against 0.672 and 0.705 against 0.552. Rule fixes spent the first six. The hybrid ships for that reason. Each rule change spends the current set, and a test enforces it, so the next rule round needs a new one.

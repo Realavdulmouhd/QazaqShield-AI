@@ -1,12 +1,25 @@
 import hashlib
 import json
+import re
 import shutil
+from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+from qazaqshield.engine import rules
+from qazaqshield.engine.rules import match_rules
 from qazaqshield.ml.features import model_text
 from qazaqshield.ml.registry import ModelIntegrityError, load_current
+from qazaqshield.ml.sealed import (
+    RULES_SHA256,
+    SEALED_TEMPLATES,
+    SealedSetSpentError,
+    check_frozen,
+    generate_sealed,
+    rules_sha256,
+)
 from qazaqshield.ml.synthetic import LABELS, TEMPLATES, generate
 
 
@@ -143,3 +156,148 @@ def test_reliability_bins_count_every_message_once() -> None:
     assert bins[5]["mean_predicted"] is None
     assert bins[9]["n"] == 3
     assert bins[9]["observed_malicious"] == round(2 / 3, 4)
+
+
+SEALED_RESULTS = Path(__file__).resolve().parents[2] / "docs" / "sealed-evaluation.json"
+NO_LIVE_SET = pytest.mark.skipif(
+    not SEALED_TEMPLATES, reason="no live sealed set: the last one was spent by a rule change"
+)
+
+
+@NO_LIVE_SET
+def test_sealed_set_was_written_against_the_current_rules() -> None:
+    # A rule edit changes what the sealed set measures. If this fails, the set is
+    # spent: write new sealed templates, then record the new hash.
+    rules = Path(__file__).resolve().parents[1] / "src" / "qazaqshield" / "engine" / "rules.py"
+    assert rules_sha256(rules.read_bytes()) == RULES_SHA256
+
+
+@NO_LIVE_SET
+def test_training_refuses_a_sealed_set_written_against_other_rules() -> None:
+    rules = Path(__file__).resolve().parents[1] / "src" / "qazaqshield" / "engine" / "rules.py"
+    assert check_frozen(rules.read_bytes()) == RULES_SHA256
+    with pytest.raises(SealedSetSpentError, match="spent"):
+        check_frozen(rules.read_bytes() + b"# edited\n")
+
+
+@NO_LIVE_SET
+def test_sealed_templates_are_not_close_rewrites_of_training_templates() -> None:
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit(
+        [t for *_, t in TEMPLATES] + [t for *_, t in SEALED_TEMPLATES]
+    )
+    sim = cosine_similarity(
+        vec.transform([t for *_, t in SEALED_TEMPLATES]), vec.transform([t for *_, t in TEMPLATES])
+    )
+    close = {
+        SEALED_TEMPLATES[i][0]: TEMPLATES[int(j)][0]
+        for i, j in enumerate(sim.argmax(axis=1))
+        # A judgement, not a measured line: a template copied with its names swapped
+        # would score well above it. The closest pair now is s7-en-10 at 0.42.
+        if sim[i, j] >= 0.6
+    }
+    assert close == {}
+
+
+def test_card_secret_veto_changes_no_training_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The veto came after the cross-validated figures were first published. They
+    # stand unchanged only because it alters the rule hits of no training message.
+    corpus = [e.text for e in generate()]
+    with_veto = [match_rules(t) for t in corpus]
+    monkeypatch.setattr(rules, "_CARD_SECRET", re.compile(r"(?!)"))
+    assert [match_rules(t) for t in corpus] == with_veto
+
+
+def test_rules_hash_ignores_windows_line_endings() -> None:
+    assert rules_sha256(b"a\r\nb\n") == rules_sha256(b"a\nb\n")
+    assert rules_sha256(b"a\nb\n") != rules_sha256(b"a\nc\n")
+
+
+@NO_LIVE_SET
+def test_sealed_templates_share_nothing_with_training() -> None:
+    sealed_ids = [t for t, *_ in SEALED_TEMPLATES]
+    assert len(sealed_ids) == len(set(sealed_ids))
+    assert not set(sealed_ids) & {c for c, *_ in TEMPLATES}
+    assert not {t for *_, t in SEALED_TEMPLATES} & {t for *_, t in TEMPLATES}
+    train_texts = {e.text for e in generate(per_template=12)}
+    assert not {e.text for e in generate_sealed()} & train_texts
+
+
+@NO_LIVE_SET
+def test_sealed_set_covers_every_label_and_language() -> None:
+    cover = {(lbl, lang) for _, lbl, lang, _ in SEALED_TEMPLATES}
+    for lbl in LABELS:
+        for lang in ("kk", "ru", "en", "mixed"):
+            assert (lbl, lang) in cover, (lbl, lang)
+
+
+@NO_LIVE_SET
+def test_published_sealed_results_match_the_frozen_rules() -> None:
+    sealed = json.loads(SEALED_RESULTS.read_text("utf-8"))
+    assert sealed["rules_sha256"] == RULES_SHA256
+    assert sealed["templates"] == len(SEALED_TEMPLATES)
+    assert {"rules_only", "hybrid_text_rules_lr_calibrated"} <= set(sealed["results"])
+    for level in ("medium_or_above", "high_or_above"):
+        assert set(sealed["fused_risk"][level]["template_flag_rate"]) == {
+            t for t, *_ in SEALED_TEMPLATES
+        }
+
+
+@pytest.mark.skipif(bool(SEALED_TEMPLATES), reason="a live sealed set exists")
+def test_no_sealed_results_are_published_without_a_live_set() -> None:
+    path = Path(__file__).resolve().parents[2] / "docs" / "evaluation.json"
+    assert "sealed" not in json.loads(path.read_text("utf-8"))["evaluation"]
+    assert not SEALED_RESULTS.exists()
+
+
+def test_sealed_counts_add_up_per_language() -> None:
+    from qazaqshield.ml.train import sealed_counts
+
+    is_mal = np.array([True, True, False, False, True])
+    langs = np.array(["kk", "kk", "kk", "ru", "ru"])
+    flagged = {"x": np.array([True, False, True, False, False])}
+    out = sealed_counts(flagged, is_mal, langs)["x"]
+    assert out["kk"] == {
+        "malicious": 2,
+        "benign": 1,
+        "caught": 1,
+        "missed": 1,
+        "false_alarms": 1,
+        "correctly_passed": 0,
+        "recall": 0.5,
+        "false_alarm_rate": 1.0,
+    }
+    assert out["ru"]["recall"] == 0.0
+    assert out["ru"]["false_alarm_rate"] == 0.0
+    # No examples in a language gives no rate rather than a made-up zero.
+    assert out["en"]["recall"] is None
+    assert out["en"]["false_alarm_rate"] is None
+    assert out["all"]["malicious"] == 3
+
+
+@NO_LIVE_SET
+def test_published_sealed_counts_cover_every_language_and_system() -> None:
+    sealed = json.loads(SEALED_RESULTS.read_text("utf-8"))
+    assert set(sealed["counts"]) == {
+        "rules_only",
+        "model_only",
+        "hybrid_classifier",
+        "fused_medium_or_above",
+    }
+    for block in sealed["counts"].values():
+        assert set(block) == {"all", "kk", "ru", "en", "mixed"}
+        assert (
+            sum(block[x]["malicious"] + block[x]["benign"] for x in ("kk", "ru", "en", "mixed"))
+            == sealed["examples"]
+        )
+
+
+@NO_LIVE_SET
+def test_sealed_set_is_half_harmless_with_ten_per_language() -> None:
+    by_lang = Counter(lang for _, _, lang, _ in SEALED_TEMPLATES)
+    assert all(by_lang[x] >= 10 for x in ("kk", "ru", "en", "mixed")), by_lang
+    harmless = sum(lbl == "benign" for _, lbl, _, _ in SEALED_TEMPLATES)
+    assert harmless * 2 == len(SEALED_TEMPLATES)
+    assert len(SEALED_TEMPLATES) >= 40

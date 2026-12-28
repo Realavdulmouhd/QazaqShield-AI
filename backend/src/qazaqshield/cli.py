@@ -10,9 +10,11 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from qazaqshield.config import get_settings
 from qazaqshield.db.models import ROLES, ApiKey, User
 from qazaqshield.db.session import get_engine
-from qazaqshield.services import scans
+from qazaqshield.ml.registry import ModelIntegrityError, load_current
+from qazaqshield.services import demo, scans
 from qazaqshield.services.crypto import generate_api_key
 from qazaqshield.services.threat_intel import import_csv
 
@@ -55,6 +57,9 @@ def main(argv: list[str] | None = None) -> None:
     i = sub.add_parser("import-indicators", help="import a CSV of threat indicators")
     i.add_argument("--file", type=Path, required=True)
     i.add_argument("--source", required=True)
+    d = sub.add_parser("demo-data", help="load demo scans and cases (refused in production)")
+    d.add_argument("--clear", action="store_true", help="delete demo rows instead")
+    d.add_argument("--count", type=int, default=240)
     args = ap.parse_args(argv)
 
     if args.cmd == "create-user":
@@ -71,6 +76,26 @@ def main(argv: list[str] | None = None) -> None:
             n = import_csv(s, args.file, args.source)
             scans.audit(s, "threat_indicator.import", None, args.source, None, rows=n)
         print(json.dumps({"imported": n}))
+    elif args.cmd == "demo-data":
+        run_demo(clear=args.clear, count=args.count)
+
+
+def run_demo(clear: bool, count: int) -> None:
+    settings = get_settings()
+    if settings.env == "production":
+        print("error: demo data is never loaded in production", file=sys.stderr)
+        raise SystemExit(2)
+    with _session() as s, s.begin():
+        if clear:
+            print(json.dumps(demo.clear(s)))
+            return
+        try:
+            model = load_current(settings.model_dir, settings.model_sha256)
+        except (FileNotFoundError, ModelIntegrityError, KeyError):
+            model = None
+            print("no model found; demo scans use rules only", file=sys.stderr)
+        demo.clear(s)
+        print(json.dumps(demo.load(s, model, count)))
 
 
 if __name__ == "__main__":

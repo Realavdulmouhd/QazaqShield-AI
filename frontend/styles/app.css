@@ -3,23 +3,24 @@
    Light is the public default; the signed-in area defaults to dark. */
 :root, [data-theme="light"] {
   color-scheme: light;
-  --canvas: #f3f6f7;
+  --canvas: #f5f7f9;
   --surface: #ffffff;
-  --raised: #e4ebed;
-  --ink: #10242b;
-  --ink-2: #2f464e;
-  --ink-3: #4b6169;
-  --brand: #0b5566;
-  --brand-strong: #08414e;
+  --raised: #eef2f6;
+  --ink: #0b1a2e;
+  --ink-2: #2a2f35;
+  --ink-3: #53606f;
+  --brand: #3a6fb8;
+  --brand-strong: #2f5c99;
   --on-brand: #ffffff;
-  --critical: #6f1230;
+  --critical: #c8102e;
   --high: #a82e1c;
   --medium: #7d5200;
   --low: #2f5d8a;
   --resolved: #1f6641;
   /* Dividers are decoration, not controls; controls use ink-3. */
-  --rule: #c3cfd3;
-  --critical-wash: #f5e1e6;
+  --rule: #c9d2dc;
+  --edge: #53606f;
+  --critical-wash: #fbe7ea;
   --high-wash: #f8e4df;
   --medium-wash: #f6ecd6;
   --low-wash: #e3ebf4;
@@ -27,26 +28,28 @@
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #121618;
-  --surface: #1a1f22;
-  --raised: #232a2e;
-  --ink: #e6ecee;
-  --ink-2: #b4c0c4;
-  --ink-3: #8d9a9f;
-  --brand: #5fb3c6;
-  --brand-strong: #86c8d6;
-  --on-brand: #121618;
+  --canvas: #0a1424;
+  --surface: #0b1a2e;
+  --raised: #14243a;
+  --ink: #e6ecf2;
+  --ink-2: #b8c3cf;
+  --ink-3: #8f9cab;
+  --brand: #7fa8e0;
+  --brand-strong: #a3c1ea;
+  --on-brand: #0a1424;
   --critical: #f0706a;
   --high: #f0954f;
   --medium: #e0b341;
   --low: #8fb0d6;
   --resolved: #5cc08a;
-  --rule: #343d42;
-  --critical-wash: #2e1d1e;
-  --high-wash: #2e221a;
-  --medium-wash: #2b2618;
-  --low-wash: #1d2631;
-  --resolved-wash: #17281f;
+  --rule: #26364d;
+  /* Silver is for control borders on dark only, never for text. */
+  --edge: #aeb8c4;
+  --critical-wash: #2c1a24;
+  --high-wash: #2b2020;
+  --medium-wash: #27251d;
+  --low-wash: #15253a;
+  --resolved-wash: #12262a;
 }
 :root {
   --focus: var(--brand);
@@ -112,9 +115,10 @@ p { margin: 0; }
   min-height: 60px;
 }
 .brand { display: inline-flex; align-items: center; gap: var(--s3); text-decoration: none; }
-.brand__mark { width: 28px; height: 28px; color: var(--brand); }
-.brand__word { font: 600 1.0625rem/1 var(--font-sans); letter-spacing: -0.01em; }
-.brand__word span { font-weight: 400; color: var(--ink-3); }
+.lockup { display: block; width: 148px; height: auto; }
+.mono-mark { display: block; }
+[data-theme="light"] .lockup--dark, [data-theme="dark"] .lockup--light,
+[data-theme="light"] .mono-mark--dark, [data-theme="dark"] .mono-mark--light { display: none; }
 .nav { display: flex; gap: var(--s5); flex-wrap: wrap; }
 .nav a {
   text-decoration: none; color: var(--ink-2); padding: var(--s2) 0;
@@ -158,11 +162,17 @@ p { margin: 0; }
 .field label { font-weight: 600; }
 .field .hint { color: var(--ink-3); font-size: var(--step--1); }
 .input {
-  width: 100%; border: 1px solid var(--ink-3); background: var(--surface);
+  width: 100%; border: 1px solid var(--edge); background: var(--surface);
   color: var(--ink); font: 400 var(--step-0)/1.55 var(--font-sans);
   padding: var(--s3) var(--s3); border-radius: 2px; resize: vertical;
   transition: border-color var(--t) ease;
 }
+
+.check { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s2); align-items: start; }
+.check input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--brand); }
+.check label { font-weight: 500; }
+.check .hint { grid-column: 2; }
+
 .input:focus { border-color: var(--ink); outline: none; box-shadow: 0 0 0 1px var(--ink); }
 textarea.input { min-height: 220px; }
 input.input { font-family: var(--font-mono); font-size: var(--step--1); }
@@ -178,7 +188,7 @@ input.input { font-family: var(--font-mono); font-size: var(--step--1); }
 .btn:active { transform: scale(0.97); }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 .btn[aria-busy="true"] { cursor: progress; }
-.btn--quiet { background: transparent; color: var(--brand); border-color: var(--ink-3); }
+.btn--quiet { background: transparent; color: var(--brand); border-color: var(--edge); }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not([disabled]) { background: var(--brand-strong); border-color: var(--brand-strong); }
   .btn--quiet:hover:not([disabled]) { background: var(--raised); }
@@ -378,18 +388,18 @@ ul.limits li::before { content: ""; position: absolute; left: 0; top: 0.7em; wid
 
 /* Masthead tools: theme, language, account */
 .tools { display: flex; align-items: center; gap: var(--s4); }
-.switch { display: inline-flex; border: 1px solid var(--ink-3); border-radius: var(--radius); }
+.switch { display: inline-flex; border: 1px solid var(--edge); border-radius: var(--radius); }
 .switch button {
   appearance: none; border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
   width: 32px; height: 30px; display: inline-grid; place-items: center;
   transition: background-color var(--t) ease, color var(--t) ease;
 }
-.switch button + button { border-left: 1px solid var(--ink-3); }
+.switch button + button { border-left: 1px solid var(--edge); }
 .switch button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
 .account-link { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); text-decoration: none; font-size: var(--step--1); white-space: nowrap; }
 .account-link[aria-current="page"] { color: var(--brand); }
 .locales a { color: var(--ink-3); }
-.locales a[aria-current="true"] { color: var(--ink); border-color: var(--ink-3); }
+.locales a[aria-current="true"] { color: var(--ink); border-color: var(--edge); }
 
 /* Text pages */
 .doc { display: grid; gap: var(--s6); max-width: var(--measure); }
@@ -427,11 +437,7 @@ ul.limits li::before { content: ""; position: absolute; left: 0; top: 0.7em; wid
 .btn--small { justify-self: start; padding: 6px 12px; font-size: var(--step--1); }
 
 @media (max-width: 760px) {
-  .brand__word { white-space: nowrap; }
   .tools { gap: var(--s2); }
   .locales a { padding: 6px 5px; }
   .account-link .label-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-@media (max-width: 420px) {
-  .brand__word span { display: none; }
 }

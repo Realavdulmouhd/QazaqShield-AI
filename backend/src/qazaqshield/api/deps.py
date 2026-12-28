@@ -33,6 +33,7 @@ class Caller:
     role: str | None
     ip: str | None
     login_id: uuid.UUID | None = None
+    key_id: uuid.UUID | None = None
 
     @property
     def authenticated(self) -> bool:
@@ -68,13 +69,13 @@ def get_caller(
                 401, "sign-in expired or revoked", headers={"WWW-Authenticate": "Bearer"}
             )
         login, user = found
-        return Caller(user.id, user.role, ip, login.id)
+        return Caller(user.id, user.role, ip, login.id, login.api_key_id)
     if not token:
         return Caller(None, None, ip)
     key = auth.find_key(session, token)
     if key is None:
         raise HTTPException(401, "invalid API key", headers={"WWW-Authenticate": "ApiKey"})
-    return Caller(key[1].id, key[1].role, ip)
+    return Caller(key[1].id, key[1].role, ip, key_id=key[0].id)
 
 
 CallerDep = Annotated[Caller, Depends(get_caller)]

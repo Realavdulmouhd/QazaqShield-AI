@@ -36,6 +36,8 @@ export function Scanner({ locale, t }: { locale: Locale; t: Dict }) {
   const [url, setUrl] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
   const [last, setLast] = useState<Assessment | null>(null);
+  // Off on every page load: keeping text is a choice made for one message at a time.
+  const [keep, setKeep] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
   const value = kind === "message" ? text : url;
   const over = kind === "message" && text.length > MAX;
@@ -48,16 +50,24 @@ export function Scanner({ locale, t }: { locale: Locale; t: Dict }) {
       const res = await fetch(`/api/scan/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "message" ? { text: value, locale } : { url: value.trim(), locale }),
+        body: JSON.stringify(kind === "message" ? { text: value, locale, keep_for_review: keep } : { url: value.trim(), locale }),
       });
       if (!res.ok) {
-        const msg = res.status === 429 ? t.errors.rate : res.status === 413 ? t.errors.tooLong : res.status === 422 ? t.errors.invalid : res.status >= 502 ? t.errors.unavailable : t.errors.generic;
+        const msg =
+          res.status === 429 ? t.errors.rate
+          : res.status === 413 ? t.errors.tooLong
+          : res.status === 422 ? t.errors.invalid
+          : res.status === 401 ? t.auth.expired
+          : res.status === 503 && keep ? t.errors.keepUnavailable
+          : res.status >= 502 ? t.errors.unavailable
+          : t.errors.generic;
         setState({ status: "error", msg });
         return;
       }
       const a = (await res.json()) as Assessment;
       setLast(a);
       setState({ status: "done", a });
+      setKeep(false);
       if (a.scan_id) {
         addHistory({ id: a.scan_id, kind: a.kind, risk_level: a.risk_level, category: a.category, language: a.language?.detected ?? "n/a", created_at: a.created_at });
       }
@@ -99,6 +109,11 @@ export function Scanner({ locale, t }: { locale: Locale; t: Dict }) {
                 aria-describedby="msg-hint msg-count" aria-invalid={over} spellCheck={false}
                 onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit(); }} />
               <span id="msg-count" className="counter" data-over={over}>{groupDigits(text.length)} / {groupDigits(MAX)} {t.scan.chars}</span>
+              <div className="check">
+                <input id="keep" type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} aria-describedby="keep-hint" />
+                <label htmlFor="keep">{t.scan.keep}</label>
+                <p className="hint" id="keep-hint">{t.scan.keepHint}</p>
+              </div>
             </>
           ) : (
             <>

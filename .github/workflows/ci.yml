@@ -80,7 +80,8 @@ jobs:
         with: { persist-credentials: false }
       - name: Start stack
         run: |
-          printf 'QS_DB_PASSWORD=%s\nQS_HASH_KEY=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" > .env
+          printf 'QS_DB_PASSWORD=%s\nQS_HASH_KEY=%s\nQS_CONTENT_KEY=%s\nQS_ENV=development\nQS_RATE_LIMIT_SIGNIN_PER_MINUTE=1000\n' \
+            "$(openssl rand -hex 16)" "$(openssl rand -hex 32)" "$(openssl rand -base64 32)" > .env
           docker compose up -d --build --wait
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
@@ -88,6 +89,8 @@ jobs:
         run: |
           echo "QS_E2E_ANALYST_KEY=$(docker compose exec -T api qazaqshield create-user --email analyst@qazaqshield.test --role analyst | sed -n 's/^api_key=//p')" >> "$GITHUB_ENV"
           echo "QS_E2E_MEMBER_KEY=$(docker compose exec -T api qazaqshield create-user --email member@qazaqshield.test --role member | sed -n 's/^api_key=//p')" >> "$GITHUB_ENV"
+          echo "QS_E2E_ADMIN_KEY=$(docker compose exec -T api qazaqshield create-user --email admin@qazaqshield.test --role admin | sed -n 's/^api_key=//p')" >> "$GITHUB_ENV"
+          docker compose exec -T api qazaqshield demo-data
       - name: Start a web server whose API is unreachable
         run: docker run -d --rm -p 127.0.0.1:3001:3000 -e QS_API_URL=http://127.0.0.1:9 qazaqshield-web:local
       - working-directory: frontend
@@ -105,8 +108,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-      pull-requests: read
-      actions: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: { fetch-depth: 0, persist-credentials: false }

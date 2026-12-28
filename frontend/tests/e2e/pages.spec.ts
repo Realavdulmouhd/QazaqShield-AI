@@ -91,3 +91,15 @@ test("theme switch changes the page and keeps the choice", async ({ page }) => {
   await page.goto("/en/signin");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("model page compares the systems on the sealed templates", async ({ page }) => {
+  await page.goto("/en/model");
+  const sealed = page.locator("section[aria-labelledby='sealed-h']");
+  await expect(sealed.getByRole("heading", { level: 2 })).toHaveText("Templates written after the rules were frozen");
+  await expect(sealed.locator("tr", { hasText: "rules_only" })).toHaveCount(1);
+  await expect(sealed.locator("tr[data-primary='true']").first()).toContainText("hybrid_text_rules_lr_calibrated");
+  await expect(sealed.getByRole("heading", { level: 3 })).toHaveText(["Scams caught and false alarms, by language", "Fused risk level on these templates"]);
+  // The counts come straight from evaluation.json; the verdict names both scores.
+  await expect(sealed.getByRole("region", { name: "Scams caught and false alarms, by language" }).locator("tr[data-primary='true']")).toContainText("293/336");
+  await expect(sealed.getByText("Macro-F1 on these templates: rules only 0.552, shipped model 0.705.")).toBeVisible();
+});

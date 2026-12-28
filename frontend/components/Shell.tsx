@@ -21,14 +21,14 @@ export async function shellMetadata({ params }: { params: Promise<{ locale: stri
   const { locale } = await params;
   const t = DICTS[isLocale(locale) ? locale : "kk"];
   return {
-    title: { default: "QazaqShield AI", template: "%s | QazaqShield AI" },
+    title: { default: "QazaqShield", template: "%s | QazaqShield" },
     description: t.tagline,
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "32x32" }],
-      apple: "/brand/apple-touch-icon.png",
+      icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico", sizes: "16x16 32x32 48x48" }],
+      apple: "/brand/app-icon-180.png",
     },
     manifest: "/site.webmanifest",
-    openGraph: { title: "QazaqShield AI", description: t.tagline, images: [{ url: "/brand/og.png", width: 1200, height: 630 }] },
+    openGraph: { title: "QazaqShield", description: t.tagline, images: [{ url: "/brand/og.png", width: 1200, height: 630 }] },
     alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
   };
 }

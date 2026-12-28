@@ -23,7 +23,9 @@ The browser talks only to the web server. The web server's route handlers forwar
 
 ## Web areas and sign-in
 
-The web app has two areas with separate root layouts: public pages (checker, report, Learn, Method, Model, Privacy) and the signed-in area (sign-in and account pages in this release). Each area keeps its own theme cookie.
+The web app has three areas with separate root layouts: public pages (checker, report, Learn, Method, Model, Privacy), the account area (sign-in and account pages) and the analyst workspace under `/{locale}/workspace` for analysts and administrators. The account area and the workspace share a theme cookie, dark by default; the public pages keep their own, light by default.
+
+Workspace pages are server components that read the API with the user's token on every request. The only calls the browser itself makes go through `/api/ws/`, a route that forwards nine method and path pairs (open, change and annotate cases, read a kept message, download STIX and the Navigator layer, manage one's own keys, change a user's role) and refuses everything else with 404 before it reaches the API.
 
 Sign-in exchanges an API key for an eight-hour sign-in token:
 
@@ -76,16 +78,19 @@ Code map:
 | SSRF / egress policy | `urlintel/netpolicy.py` |
 | Training, features, model loading | `ml/train.py`, `ml/features.py`, `ml/registry.py` |
 | Use cases (scan, history, feedback, stats, purge) | `services/scans.py` |
+| Workspace queries (overview, scans, indicators, STIX, campaigns, Navigator layer, search) | `services/workspace.py` |
+| Cases, kept text, admin pages, demo rows | `services/cases.py`, `services/content.py`, `services/admin.py`, `services/demo.py` |
+| ATT&CK mapping | `engine/attack.py`; see [ATTACK](ATTACK.md) |
 | Sign-in tokens | `services/auth.py`, `api/auth.py` |
-| HTTP layer | `api/routes.py`, `api/deps.py`, `api/middleware.py` |
-| Web pages, BFF routes, sign-in | `frontend/app/[locale]/(public)`, `frontend/app/[locale]/(account)`, `frontend/app/api`, `frontend/lib/auth.ts` |
+| HTTP layer | `api/routes.py`, `api/workspace.py`, `api/deps.py`, `api/middleware.py` |
+| Web pages, BFF routes, sign-in | `frontend/app/[locale]/(public)`, `frontend/app/[locale]/(account)`, `frontend/app/[locale]/(workspace)`, `frontend/app/api`, `frontend/lib/auth.ts` |
 
 Route handlers call `services/*`; they never touch the model or build SQL.
 
 ## Score fusion
 
 ```
-tactic = 1 - prod(1 - w_i)        rule weights, protective advice excluded
+tactic = 1 - prod(1 - w_i)        rule weights; protective hits excluded
 p_mal  = 1 - P(benign)            calibrated classifier
 text   = a * p_mal + (1 - a) * tactic   (tactic alone if no model is loaded)
 url    = max URL score            URL score = 1 - prod(1 - finding weight)
@@ -94,9 +99,11 @@ risk   = 1 - (1 - text)(1 - url)(1 - obf);  at least 0.95 on a threat-intel matc
 level  = low < medium < high < critical, split at three thresholds
 ```
 
+Protective rules (code notices, a friend paying the reader back) carry no weight. They cancel named tactic rules, and only for a match wholly inside their span: a repayment sentence that asks for nothing beyond a card number cancels `ASK_CARD_DETAILS`, and a code notice in Kazakh, Russian or English ("Растау кодыңыз: 5512. Оны ешкімге айтпаңыз.") cancels `SECRECY_REQUEST`; two Russian notices that say even bank staff will never ask also cancel `AUTHORITY_IMPERSONATION`. Bank warnings cancel nothing, so a warning that names a tactic has it counted. Five security reviews broke every design that let warning wording cancel a tactic, because a scammer can put the request after the warning or restate it with a pronoun where no word list looks.
+
 Noisy-OR keeps independent signals additive while one strong signal is enough. `fuse()` in `engine/pipeline.py` is the only place the score is computed, and training evaluates that same function.
 
-The weight `a` and the three thresholds come from the model manifest. Training chooses them on inner folds of the training data: the medium threshold is the lowest score at which at most 10% of harmless training messages would be flagged, high and critical allow 3% and 1%, and `a` is the value that then catches the most scams. The current model uses a = 0.6 and thresholds 0.4089, 0.5162 and 0.6010. Without a model the hand-set defaults apply: a = 0.6 and thresholds 0.25, 0.5 and 0.8. Link-only scans also use these defaults. Each response carries the thresholds and the weight it used, and the report draws its scale and formula from them.
+The weight `a` and the three thresholds come from the model manifest. Training chooses them on inner folds of the training data: the medium threshold is the lowest score at which at most 10% of harmless training messages would be flagged, high and critical allow 3% and 1%, and `a` is the value that then catches the most scams. The current model uses a = 0.4 and thresholds 0.3447, 0.4328 and 0.5055. Without a model the hand-set defaults apply: a = 0.6 and thresholds 0.25, 0.5 and 0.8. Link-only scans also use these defaults. Each response carries the thresholds and the weight it used, and the report draws its scale and formula from them.
 
 `risk_score` ranks risk. It is **not** a probability of fraud, and the API and UI say so. `model_confidence` is the calibrated probability of the model's top class on data like its training data; it is also not a probability that an attack is real.
 
@@ -128,11 +135,16 @@ erDiagram
   scans ||--o| feedback : receives
   model_versions ||--o{ scans : produced
   users ||--o{ audit_events : acted
+  scans ||--o| stored_messages : "kept with consent"
+  cases ||--o{ case_scans : groups
+  scans ||--o{ case_scans : "linked to"
+  cases ||--o{ case_events : timeline
+  users ||--o{ cases : "assigned to"
   threat_indicators
   datasets
 ```
 
-`scans` hold a keyed fingerprint, never content. `web_logins` hold the HMAC of each sign-in token, its expiry and its revocation time. See [DATA_GOVERNANCE](DATA_GOVERNANCE.md).
+`scans` hold a keyed fingerprint, never content; `is_demo` marks rows from `make demo-data`. `stored_messages` hold AES-256-GCM ciphertext only, for scans whose sender ticked the keep box. `case_events` record every change to a case with its actor. `web_logins` hold the HMAC of each sign-in token, its expiry and its revocation time. See [DATA_GOVERNANCE](DATA_GOVERNANCE.md).
 
 ## Decisions
 

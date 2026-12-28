@@ -83,7 +83,7 @@ def test_garbage_does_not_raise() -> None:
 
 
 def test_invalid_port_is_parse_error() -> None:
-    assert "URL_PARSE_ERROR" in codes("http://example.com:99999/")
+    assert "URL_PARSE_ERROR" in codes("http://kaspi.kz:99999/")
 
 
 def test_threat_intel_match() -> None:

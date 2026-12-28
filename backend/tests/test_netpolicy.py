@@ -56,7 +56,7 @@ def test_empty_resolution_rejected() -> None:
 
 def test_port_policy() -> None:
     with pytest.raises(EgressDenied):
-        resolve_checked("example.com", 22)
+        resolve_checked("egov.kz", 22)
 
 
 def test_localhost_name_rejected() -> None:

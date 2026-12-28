@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LOCALES, type Dict, type Locale } from "@/lib/i18n";
 import type { Area, Theme } from "@/lib/prefs";
-import { LogoMark } from "./Logo";
+import { Lockup } from "./Logo";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function Masthead({ locale, t, area, theme, signedIn }: { locale: Locale; t: Dict; area: Area; theme: Theme; signedIn: boolean }) {
@@ -23,11 +23,8 @@ export function Masthead({ locale, t, area, theme, signedIn }: { locale: Locale;
   return (
     <header className="masthead">
       <div className="masthead__inner">
-        <Link href={`/${locale}`} className="brand" aria-label="QazaqShield AI">
-          <LogoMark className="brand__mark" />
-          <span className="brand__word">
-            QazaqShield <span>AI</span>
-          </span>
+        <Link href={`/${locale}`} className="brand">
+          <Lockup />
         </Link>
         <nav className="nav" aria-label={t.ui.mainNav}>
           {items.map(([seg, label]) => (

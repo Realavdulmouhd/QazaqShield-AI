@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from qazaqshield.engine.normalize import normalize
 from qazaqshield.urlintel.extract import refang
@@ -33,6 +34,15 @@ def model_rule_text(raw: str) -> str:
     return normalize(refang(raw)).text
 
 
+# The calibrated classifier runs the transformer once per calibration fold on the same
+# text, and the rules are the slow part on long messages, so each text is matched once.
+@lru_cache(maxsize=32)
+def _rule_weights(raw: str) -> tuple[tuple[str, float], ...]:
+    from qazaqshield.engine.rules import match_rules
+
+    return tuple((hit.rule_id, hit.weight) for hit in match_rules(model_rule_text(raw)))
+
+
 class RuleFeatures:
     """sklearn transformer: one column per rule id, value = summed rule weight.
 
@@ -52,13 +62,13 @@ class RuleFeatures:
         import numpy as np
         from scipy import sparse  # type: ignore[import-untyped]
 
-        from qazaqshield.engine.rules import match_rules
-
         index = {rid: i for i, rid in enumerate(self.rule_ids)}
         rows = np.zeros((len(X), len(self.rule_ids)), dtype=np.float64)
         for r, raw in enumerate(X):
-            for hit in match_rules(model_rule_text(raw)):
-                rows[r, index[hit.rule_id]] += hit.weight
+            for rule_id, weight in _rule_weights(raw):
+                # A model trained before a rule was added has no column for it.
+                if rule_id in index:
+                    rows[r, index[rule_id]] += weight
         return sparse.csr_matrix(rows)
 
     def get_params(self, deep: bool = True) -> dict[str, object]:
