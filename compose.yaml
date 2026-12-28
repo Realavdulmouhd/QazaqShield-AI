@@ -1,0 +1,86 @@
+# Local and demo stack. Not a production deployment; see docs/DEPLOYMENT.md.
+name: qazaqshield
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp"]
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: qazaqshield
+      POSTGRES_USER: qazaqshield
+      POSTGRES_PASSWORD: ${QS_DB_PASSWORD:?set QS_DB_PASSWORD in .env}
+    user: "70:70"  # the alpine image's postgres user, so the entrypoint never runs as root
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qazaqshield -d qazaqshield"]
+      interval: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    user: "999:1000"  # run as the image's redis user; the entrypoint's privilege drop needs capabilities this file removes
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    <<: *hardening
+
+  migrate:
+    image: qazaqshield-api:local
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: &api-env
+      QS_DATABASE_URL: postgresql+psycopg://qazaqshield:${QS_DB_PASSWORD}@db:5432/qazaqshield
+      QS_REDIS_URL: redis://redis:6379/0
+      QS_HASH_KEY: ${QS_HASH_KEY:?set QS_HASH_KEY in .env (32+ chars)}
+      QS_CORS_ORIGINS: '["http://localhost:3000"]'
+      QS_TRUSTED_PROXY_HOPS: "1"
+      QS_ENV: production
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+
+  api:
+    image: qazaqshield-api:local
+    build: ./backend
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    networks: [data, app]
+    <<: *hardening
+
+  web:
+    image: qazaqshield-web:local
+    build: ./frontend
+    environment:
+      QS_API_URL: http://api:8000
+      QS_TRUST_FORWARDED_FOR: "0"
+    depends_on:
+      api: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [app, edge]
+    <<: *hardening
+
+networks:
+  data: { internal: true }   # db, redis, api: no route to the internet
+  app: { internal: true }    # web <-> api only
+  edge: {}                   # published port for the web app
+
+volumes:
+  db-data: {}
